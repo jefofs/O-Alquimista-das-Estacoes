@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 public class SpawnerIngredientes : MonoBehaviour
 {
@@ -7,16 +9,80 @@ public class SpawnerIngredientes : MonoBehaviour
     [SerializeField] private GameObject _prefabRocha;
     [SerializeField] private GameObject _prefabVeioCristal;
 
-    [Header("Configuração de Respawn")]
-    [SerializeField] private float _intervaloSpawn = 4f;
-    [SerializeField] private int _minimoNaCena = 6;
-    [SerializeField] private int _maximoNaCena = 8;
-    [SerializeField] private Vector2 _limiteMin = new Vector2(-8.2f, -5.2f);
-    [SerializeField] private Vector2 _limiteMax = new Vector2(8.2f, 5.2f);
-    [SerializeField] private float _raioEspacoLivre = 1.35f;
+    [Header("Limites por Tipo na Ilha")]
+    [SerializeField] private float _intervaloSpawn = 5.5f;
+    [SerializeField] private int _maxArvores = 5;
+    [SerializeField] private int _maxRochas = 5;
+    [SerializeField] private int _maxCristais = 6;
+
+    [Header("Validação Espacial")]
+    [SerializeField] private Tilemap _tilemapChao;
+    [SerializeField] private Vector2 _centroSeguro = new Vector2(-1f, 0.5f);
+    [SerializeField] private float _raioCentroSeguro = 4.6f;
+    [SerializeField] private float _distanciaMinPlayer = 4.0f;
+    [SerializeField] private float _raioEspacoLivre = 1.55f;
     [SerializeField] private Transform _containerRecursos;
 
+    private readonly List<Vector3> _celulasBosque = new List<Vector3>();
+    private readonly List<Vector3> _celulasPedreira = new List<Vector3>();
+    private readonly List<Vector3> _celulasCristais = new List<Vector3>();
     private float _cronometro;
+
+    private void Start()
+    {
+        if (_tilemapChao == null)
+        {
+            GameObject goChao = GameObject.Find("Tilemap_Chao");
+            if (goChao != null) _tilemapChao = goChao.GetComponent<Tilemap>();
+        }
+        MapearZonasDaIlha();
+    }
+
+    private void MapearZonasDaIlha()
+    {
+        _celulasBosque.Clear();
+        _celulasPedreira.Clear();
+        _celulasCristais.Clear();
+        if (_tilemapChao == null) return;
+
+        BoundsInt bounds = _tilemapChao.cellBounds;
+        for (int x = bounds.xMin + 1; x < bounds.xMax - 1; x++)
+        {
+            for (int y = bounds.yMin + 1; y < bounds.yMax - 1; y++)
+            {
+                Vector3Int pos = new Vector3Int(x, y, 0);
+                if (!_tilemapChao.HasTile(pos)) continue;
+
+                // Evitar borda imediata da água e a ponte
+                if (!_tilemapChao.HasTile(new Vector3Int(x + 1, y, 0)) ||
+                    !_tilemapChao.HasTile(new Vector3Int(x - 1, y, 0)) ||
+                    !_tilemapChao.HasTile(new Vector3Int(x, y + 1, 0)) ||
+                    !_tilemapChao.HasTile(new Vector3Int(x, y - 1, 0)))
+                {
+                    continue;
+                }
+
+                Vector3 world = _tilemapChao.GetCellCenterWorld(pos);
+                world.z = 0f;
+
+                if (Vector2.Distance(world, _centroSeguro) < _raioCentroSeguro) continue;
+
+                // Classificar por zona geográfica da Ilha 1
+                if (world.x >= 7.5f || world.y <= -4.5f)
+                {
+                    _celulasCristais.Add(world);
+                }
+                else if (world.y >= 3.2f && world.x >= -3.5f && world.x <= 6.0f)
+                {
+                    _celulasPedreira.Add(world);
+                }
+                else if (world.x <= -3.5f)
+                {
+                    _celulasBosque.Add(world);
+                }
+            }
+        }
+    }
 
     private void Update()
     {
@@ -31,28 +97,6 @@ public class SpawnerIngredientes : MonoBehaviour
     private void TentarRespawnarRecurso()
     {
         RecursoMineravel[] ativos = FindObjectsByType<RecursoMineravel>();
-        int totalAtivos = ativos != null ? ativos.Length : 0;
-
-        if (totalAtivos >= _minimoNaCena || totalAtivos >= _maximoNaCena)
-        {
-            return;
-        }
-
-        GameObject prefabEscolhido = EscolherRecursoEmFalta(ativos);
-        if (prefabEscolhido == null) return;
-
-        if (TentarGerarPosicaoLivre(out Vector3 posicao))
-        {
-            GameObject novo = Instantiate(prefabEscolhido, posicao, Quaternion.identity);
-            if (_containerRecursos != null)
-            {
-                novo.transform.SetParent(_containerRecursos, true);
-            }
-        }
-    }
-
-    private GameObject EscolherRecursoEmFalta(RecursoMineravel[] ativos)
-    {
         int arvores = 0;
         int rochas = 0;
         int cristais = 0;
@@ -68,35 +112,49 @@ public class SpawnerIngredientes : MonoBehaviour
             }
         }
 
-        if (arvores < 2 && _prefabArvore != null) return _prefabArvore;
-        if (rochas < 2 && _prefabRocha != null) return _prefabRocha;
-        if (cristais < 2 && _prefabVeioCristal != null) return _prefabVeioCristal;
-
-        float sorteio = Random.value;
-        if (sorteio < 0.4f && _prefabArvore != null) return _prefabArvore;
-        if (sorteio < 0.75f && _prefabRocha != null) return _prefabRocha;
-        return _prefabVeioCristal != null ? _prefabVeioCristal : _prefabArvore;
+        if (arvores < _maxArvores && _prefabArvore != null)
+        {
+            SpawnarNaZona(_prefabArvore, _celulasBosque, new Color(0.38f, 0.78f, 0.34f, 1f));
+            return;
+        }
+        if (rochas < _maxRochas && _prefabRocha != null)
+        {
+            SpawnarNaZona(_prefabRocha, _celulasPedreira, new Color(0.68f, 0.72f, 0.78f, 1f));
+            return;
+        }
+        if (cristais < _maxCristais && _prefabVeioCristal != null)
+        {
+            SpawnarNaZona(_prefabVeioCristal, _celulasCristais, new Color(0.24f, 0.92f, 1f, 1f));
+        }
     }
 
-    private bool TentarGerarPosicaoLivre(out Vector3 posicaoEscolhida)
+    private void SpawnarNaZona(GameObject prefab, List<Vector3> zona, Color corParticula)
     {
+        if (zona.Count == 0) MapearZonasDaIlha();
+        if (zona.Count == 0) return;
+
+        Transform player = PlayerVida.Instance != null ? PlayerVida.Instance.transform : null;
+
         for (int tentativa = 0; tentativa < 25; tentativa++)
         {
-            float x = Random.Range(_limiteMin.x, _limiteMax.x);
-            float y = Random.Range(_limiteMin.y, _limiteMax.y);
-            Vector2 candidata = new Vector2(x, y);
-
-            if (candidata.magnitude < 2.5f) continue;
+            Vector3 candidata = zona[Random.Range(0, zona.Count)];
+            if (player != null && Vector2.Distance(candidata, player.position) < _distanciaMinPlayer)
+            {
+                continue;
+            }
 
             Collider2D ocupado = Physics2D.OverlapCircle(candidata, _raioEspacoLivre);
             if (ocupado == null)
             {
-                posicaoEscolhida = new Vector3(candidata.x, candidata.y, 0f);
-                return true;
+                GameObject novo = Instantiate(prefab, candidata, Quaternion.identity);
+                if (_containerRecursos != null)
+                {
+                    novo.transform.SetParent(_containerRecursos, true);
+                }
+                novo.GetComponent<OrdenacaoProfundidade>()?.AtualizarOrdem();
+                EfeitosVisuais2D.IniciarAnimacaoSurgimento(novo, 0.05f, 1.15f, 0.45f, corParticula);
+                return;
             }
         }
-
-        posicaoEscolhida = Vector3.zero;
-        return false;
     }
 }

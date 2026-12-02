@@ -10,7 +10,7 @@ public class InimigoElemental : MonoBehaviour
     [SerializeField] private int _dano = 1;
     [SerializeField] private float _raioDeteccao = 6f;
     [SerializeField] private float _tempoRecargaAtaque = 1.2f;
-    [SerializeField] private float _forcaKnockback = 4f;
+    [SerializeField] private float _forcaKnockback = 4.2f;
     [SerializeField] private GameObject _prefabDrop;
 
     private int _vidaAtual;
@@ -24,6 +24,8 @@ public class InimigoElemental : MonoBehaviour
     private float _tempoFimKnockback;
     private float _proximaTrocaPatrulha;
     private Coroutine _rotinaPisca;
+    private GameObject _barraVidaRaiz;
+    private Transform _barraVidaPreenchimento;
 
     private void Awake()
     {
@@ -36,6 +38,7 @@ public class InimigoElemental : MonoBehaviour
         }
         _posicaoInicial = transform.position;
         _pontoPatrulha = _posicaoInicial;
+        CriarBarraVidaDiscreta();
     }
 
     private void Start()
@@ -120,18 +123,24 @@ public class InimigoElemental : MonoBehaviour
         }
     }
 
-    public void ReceberDano(int dano, Vector2 direcaoEmpurrao)
+    public void ReceberDano(int dano, Vector2 direcaoEmpurrao, float multiplicadorKnockback = 1f)
     {
         if (_vidaAtual <= 0) return;
 
-        _vidaAtual -= Mathf.Max(1, dano);
+        int danoAplicado = Mathf.Max(1, dano);
+        _vidaAtual = Mathf.Max(0, _vidaAtual - danoAplicado);
+        AtualizarBarraVida();
 
         Vector2 dirKnock = direcaoEmpurrao.sqrMagnitude > 0.001f
             ? direcaoEmpurrao.normalized
             : Vector2.up;
 
-        _rb.linearVelocity = dirKnock * _forcaKnockback;
-        _tempoFimKnockback = Time.time + 0.18f;
+        _rb.linearVelocity = dirKnock * (_forcaKnockback * Mathf.Max(0.5f, multiplicadorKnockback));
+        _tempoFimKnockback = Time.time + 0.20f;
+
+        Color corParticula = new Color(1f, 0.42f, 0.18f, 1f);
+        EfeitosVisuais2D.CriarBurstParticulas(transform.position, corParticula, _vidaAtual <= 0 ? 16 : 8, _vidaAtual <= 0 ? 3.2f : 2.3f);
+        EfeitosVisuais2D.CriarTextoFlutuante(transform.position, $"-{danoAplicado}", new Color(1f, 0.82f, 0.3f, 1f));
 
         if (_vidaAtual <= 0)
         {
@@ -152,23 +161,51 @@ public class InimigoElemental : MonoBehaviour
 
     private IEnumerator RotinaPiscarDano()
     {
-        if (_spriteRenderer != null)
-        {
-            _spriteRenderer.color = Color.white;
-        }
+        if (_spriteRenderer != null) _spriteRenderer.color = Color.white;
         yield return new WaitForSeconds(0.07f);
 
-        if (_spriteRenderer != null)
-        {
-            _spriteRenderer.color = new Color(1f, 0.2f, 0.2f, 1f);
-        }
+        if (_spriteRenderer != null) _spriteRenderer.color = new Color(1f, 0.2f, 0.2f, 1f);
         yield return new WaitForSeconds(0.07f);
 
-        if (_spriteRenderer != null)
-        {
-            _spriteRenderer.color = _corOriginal;
-        }
+        if (_spriteRenderer != null) _spriteRenderer.color = _corOriginal;
         _rotinaPisca = null;
+    }
+
+    private void CriarBarraVidaDiscreta()
+    {
+        _barraVidaRaiz = new GameObject("BarraVidaSlime");
+        _barraVidaRaiz.transform.SetParent(transform, false);
+        _barraVidaRaiz.transform.localPosition = new Vector3(0f, 0.62f, 0f);
+
+        Sprite spQuad = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f);
+
+        GameObject fundo = new GameObject("Fundo");
+        fundo.transform.SetParent(_barraVidaRaiz.transform, false);
+        fundo.transform.localScale = new Vector3(0.84f, 0.12f, 1f);
+        SpriteRenderer srf = fundo.AddComponent<SpriteRenderer>();
+        srf.sprite = spQuad;
+        srf.color = new Color(0.08f, 0.04f, 0.04f, 0.85f);
+        srf.sortingOrder = 6700;
+
+        GameObject preench = new GameObject("Preenchimento");
+        preench.transform.SetParent(_barraVidaRaiz.transform, false);
+        preench.transform.localScale = new Vector3(0.76f, 0.07f, 1f);
+        SpriteRenderer srp = preench.AddComponent<SpriteRenderer>();
+        srp.sprite = spQuad;
+        srp.color = new Color(1f, 0.34f, 0.22f, 1f);
+        srp.sortingOrder = 6701;
+        _barraVidaPreenchimento = preench.transform;
+
+        _barraVidaRaiz.SetActive(false);
+    }
+
+    private void AtualizarBarraVida()
+    {
+        if (_barraVidaRaiz == null || _barraVidaPreenchimento == null) return;
+        _barraVidaRaiz.SetActive(_vidaAtual < _vidaMaxima && _vidaAtual > 0);
+        float pct = Mathf.Clamp01((float)_vidaAtual / _vidaMaxima);
+        _barraVidaPreenchimento.localScale = new Vector3(0.76f * pct, 0.07f, 1f);
+        _barraVidaPreenchimento.localPosition = new Vector3(-0.38f * (1f - pct), 0f, 0f);
     }
 
     private void OnCollisionEnter2D(Collision2D collision)

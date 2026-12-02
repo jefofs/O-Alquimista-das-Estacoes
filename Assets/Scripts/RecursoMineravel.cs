@@ -12,6 +12,7 @@ public class RecursoMineravel : MonoBehaviour
     [SerializeField] private GameObject _prefabDrop;
     [SerializeField] private int _quantidadeDrop = 2;
     [SerializeField] private string _nomeRecurso = "Recurso";
+    [SerializeField] private Color _corParticula = new Color(0.75f, 0.65f, 0.45f, 1f);
 
     private int _vidaAtual;
     private SpriteRenderer _spriteRenderer;
@@ -43,16 +44,24 @@ public class RecursoMineravel : MonoBehaviour
         _posicaoInicial = transform.position;
     }
 
-    public void ReceberGolpe(int dano, bool jogadorTemPicareta)
+    public void ReceberGolpe(int dano, bool picaretaEquipada, bool possuiPicareta = false)
     {
-        if (_precisaPicareta && !jogadorTemPicareta)
+        if (_precisaPicareta && !picaretaEquipada)
         {
             AcionarFeedback(false);
-            OnAvisoJogador?.Invoke("Precisa de Picareta! Crie na Bancada (3 Madeiras, 2 Pedras)");
+            EfeitosVisuais2D.CriarBurstParticulas(transform.position, new Color(0.85f, 0.85f, 0.85f, 1f), 5, 1.8f);
+            string msg = possuiPicareta
+                ? "Equipe a Picareta [1] para minerar Cristais!"
+                : "Forje a Picareta na Bancada! (3 Madeiras, 2 Pedras)";
+            OnAvisoJogador?.Invoke(msg);
             return;
         }
 
-        _vidaAtual -= Mathf.Max(1, dano);
+        int danoAplicado = Mathf.Max(1, dano);
+        _vidaAtual -= danoAplicado;
+
+        Color corEfeito = ObterCorParticulaEfetiva();
+        EfeitosVisuais2D.CriarBurstParticulas(transform.position, corEfeito, _vidaAtual <= 0 ? 16 : 8, _vidaAtual <= 0 ? 3.1f : 2.3f);
 
         if (_vidaAtual <= 0)
         {
@@ -62,6 +71,15 @@ public class RecursoMineravel : MonoBehaviour
         }
 
         AcionarFeedback(true);
+    }
+
+    private Color ObterCorParticulaEfetiva()
+    {
+        if (_corParticula.a > 0.01f) return _corParticula;
+        if (_nomeRecurso == "Arvore") return new Color(0.58f, 0.36f, 0.16f, 1f);
+        if (_nomeRecurso == "Rocha") return new Color(0.62f, 0.65f, 0.70f, 1f);
+        if (_nomeRecurso == "Cristal") return new Color(0.18f, 0.92f, 1f, 1f);
+        return Color.white;
     }
 
     private void DroparRecursos()
@@ -94,7 +112,7 @@ public class RecursoMineravel : MonoBehaviour
 
         if (piscarBranco && _spriteRenderer != null)
         {
-            _spriteRenderer.color = Color.white;
+            _spriteRenderer.color = new Color(1.4f, 1.4f, 1.4f, 1f);
         }
 
         while (t < duracao)

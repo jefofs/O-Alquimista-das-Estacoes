@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 7339158862684084583}
   - component: {fileID: 2938669235298243585}
   - component: {fileID: 2328794714465490424}
+  - component: {fileID: 4026805446420901135}
   m_Layer: 0
   m_Name: Ingrediente_Raiz
   m_TagString: Untagged
@@ -145,3 +146,18 @@ MonoBehaviour:
   _valor: 1
   _amplitudeFlutuacao: 0.12
   _frequenciaFlutuacao: 3
+--- !u!114 &4026805446420901135
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8472797207406022355}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6fe18eeb69c794045b2896d9287e21d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OrdenacaoProfundidade
+  _objetoEstatico: 0
+  _offsetY: -0.25
+  _offsetOrdem: 2

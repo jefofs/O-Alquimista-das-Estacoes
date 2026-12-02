@@ -1,29 +1,39 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(PlayerMovement))]
 public class PlayerAcoes : MonoBehaviour
 {
+    public static PlayerAcoes Instance { get; private set; }
     public static event Action<string> OnPromptInteracaoAlterado;
 
     [Header("Interação (Tecla E)")]
-    [SerializeField] private float _raioInteracao = 1.6f;
+    [SerializeField] private float _raioInteracao = 1.75f;
 
     [Header("Ataque / Mineração (Espaço ou Clique Esquerdo)")]
-    [SerializeField] private float _cooldownAtaque = 0.35f;
+    [SerializeField] private float _cooldownAtaque = 0.34f;
     [SerializeField] private float _distanciaAtaque = 1.0f;
-    [SerializeField] private float _raioAtaque = 0.85f;
+    [SerializeField] private float _raioAtaque = 0.90f;
     [SerializeField] private int _danoMaos = 1;
     [SerializeField] private int _danoPicareta = 2;
+    [SerializeField] private int _danoEspada = 3;
 
-    [Header("Feedback Visual")]
+    [Header("Feedback Visual na Mão e Corte")]
     [SerializeField] private Transform _visualFerramenta;
-    [SerializeField] private float _duracaoSwing = 0.15f;
+    [SerializeField] private Sprite _spritePicareta;
+    [SerializeField] private Sprite _spriteEspada;
+    [SerializeField] private Sprite _spriteFruta;
+    [SerializeField] private Sprite _spritePocaoVida;
+    [SerializeField] private Sprite _spriteElixirVel;
+    [SerializeField] private Sprite _spriteCorte;
+    [SerializeField] private float _duracaoSwing = 0.16f;
 
     private PlayerMovement _playerMovement;
     private PlayerVida _playerVida;
+    private SpriteRenderer _srPlayer;
     private SpriteRenderer _srFerramenta;
     private float _proximoAtaquePermitido;
     private bool _emSwing;
@@ -31,8 +41,11 @@ public class PlayerAcoes : MonoBehaviour
 
     private void Awake()
     {
+        Instance = this;
         _playerMovement = GetComponent<PlayerMovement>();
         _playerVida = GetComponent<PlayerVida>();
+        _srPlayer = GetComponent<SpriteRenderer>();
+
         if (_visualFerramenta == null)
         {
             Transform filho = transform.Find("VisualFerramenta");
@@ -44,19 +57,33 @@ public class PlayerAcoes : MonoBehaviour
         }
     }
 
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
     private void OnEnable()
     {
-        InventarioAlquimista.OnFerramentaAlterada += AtualizarVisualFerramenta;
+        InventarioAlquimista.OnFerramentaAlterada += AtualizarVisualMao;
+        InventarioAlquimista.OnInventarioAlterado += AtualizarVisualMao;
+        HotbarAlquimista.OnSlotAlterado += AoAlterarSlot;
     }
 
     private void OnDisable()
     {
-        InventarioAlquimista.OnFerramentaAlterada -= AtualizarVisualFerramenta;
+        InventarioAlquimista.OnFerramentaAlterada -= AtualizarVisualMao;
+        InventarioAlquimista.OnInventarioAlterado -= AtualizarVisualMao;
+        HotbarAlquimista.OnSlotAlterado -= AoAlterarSlot;
     }
 
     private void Start()
     {
-        AtualizarVisualFerramenta();
+        AtualizarVisualMao();
+    }
+
+    private void AoAlterarSlot(int _)
+    {
+        AtualizarVisualMao();
     }
 
     private void Update()
@@ -65,52 +92,195 @@ public class PlayerAcoes : MonoBehaviour
         if (_playerVida != null && _playerVida.EstaMorto) return;
 
         AtualizarPromptProximidade();
-        AtualizarPosicaoFerramentaIdle();
+        AtualizarPosicaoMaoIdle();
+
+        if (_srFerramenta != null && _srPlayer != null)
+        {
+            _srFerramenta.sortingOrder = _srPlayer.sortingOrder + 2;
+        }
 
         Keyboard teclado = Keyboard.current;
         Mouse mouse = Mouse.current;
 
-        if (teclado != null && teclado.eKey.wasPressedThisFrame)
+        if (teclado != null)
         {
-            TentarInteragir();
+            if (teclado.eKey.wasPressedThisFrame) TentarInteragir();
+            if (teclado.fKey.wasPressedThisFrame) TentarCurarAtalhoF();
+            if (teclado.qKey.wasPressedThisFrame) TentarUsarElixirVelocidade();
         }
 
-        if (teclado != null && teclado.fKey.wasPressedThisFrame)
-        {
-            TentarCurarComFruta();
-        }
+        if (BancadaCraft.PainelAberto) return;
 
-        bool pediuAtacar =
+        bool cliqueSobreUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+        bool pediuAcao =
             (teclado != null && teclado.spaceKey.wasPressedThisFrame) ||
-            (mouse != null && mouse.leftButton.wasPressedThisFrame);
+            (!cliqueSobreUI && mouse != null && mouse.leftButton.wasPressedThisFrame);
 
-        if (pediuAtacar && Time.time >= _proximoAtaquePermitido)
+        if (pediuAcao && Time.time >= _proximoAtaquePermitido)
         {
             _proximoAtaquePermitido = Time.time + _cooldownAtaque;
-            ExecutarAtaque();
+            ExecutarAcaoSlotAtual();
         }
     }
 
-    private void TentarCurarComFruta()
+    private void ExecutarAcaoSlotAtual()
+    {
+        TipoSlotHotbar slot = HotbarAlquimista.Instance != null
+            ? HotbarAlquimista.Instance.TipoSlotAtual
+            : TipoSlotHotbar.Picareta;
+
+        if (slot == TipoSlotHotbar.Fruta)
+        {
+            TentarComerFruta();
+            return;
+        }
+        if (slot == TipoSlotHotbar.PocaoVida)
+        {
+            TentarUsarPocaoVida();
+            return;
+        }
+        if (slot == TipoSlotHotbar.ElixirVelocidade)
+        {
+            TentarUsarElixirVelocidade();
+            return;
+        }
+
+        ExecutarGolpe(slot);
+    }
+
+    private void ExecutarGolpe(TipoSlotHotbar slotEquipado)
+    {
+        Vector2 direcao = _playerMovement != null && _playerMovement.UltimaDirecao.sqrMagnitude > 0.001f
+            ? _playerMovement.UltimaDirecao.normalized
+            : Vector2.down;
+
+        Vector2 centroGolpe = (Vector2)transform.position + (direcao * _distanciaAtaque);
+
+        InventarioAlquimista inv = InventarioAlquimista.Instance;
+        bool possuiPicareta = inv != null && inv.TemPicareta;
+        bool possuiEspada = inv != null && inv.TemEspada;
+
+        bool picaretaEquipada = slotEquipado == TipoSlotHotbar.Picareta && possuiPicareta;
+        bool espadaEquipada = slotEquipado == TipoSlotHotbar.Espada && possuiEspada;
+
+        int dano = espadaEquipada ? _danoEspada : (picaretaEquipada ? _danoPicareta : _danoMaos);
+        float multKnockback = espadaEquipada ? 1.55f : 1.0f;
+
+        Collider2D[] atingidos = Physics2D.OverlapCircleAll(centroGolpe, _raioAtaque);
+        for (int i = 0; i < atingidos.Length; i++)
+        {
+            RecursoMineravel recurso = atingidos[i].GetComponent<RecursoMineravel>();
+            if (recurso != null)
+            {
+                recurso.ReceberGolpe(dano, picaretaEquipada, possuiPicareta);
+            }
+
+            InimigoElemental inimigo = atingidos[i].GetComponent<InimigoElemental>();
+            if (inimigo != null)
+            {
+                Vector2 dirEmpurrao = ((Vector2)inimigo.transform.position - (Vector2)transform.position);
+                if (dirEmpurrao.sqrMagnitude < 0.001f) dirEmpurrao = direcao;
+                inimigo.ReceberDano(dano, dirEmpurrao.normalized, multKnockback);
+            }
+
+            FendaElemental fenda = atingidos[i].GetComponent<FendaElemental>();
+            if (fenda != null)
+            {
+                fenda.ReceberGolpe(dano, espadaEquipada, possuiEspada);
+            }
+        }
+
+        SpawnarEfeitoCorte(centroGolpe, direcao, espadaEquipada);
+
+        if (_visualFerramenta != null)
+        {
+            StopAllCoroutines();
+            StartCoroutine(RotinaSwingGolpe(direcao, picaretaEquipada || espadaEquipada));
+        }
+    }
+
+    private void TentarCurarAtalhoF()
     {
         if (_playerVida == null) _playerVida = GetComponent<PlayerVida>();
         if (_playerVida == null || _playerVida.EstaMorto) return;
 
         if (_playerVida.EstaVidaCheia)
         {
-            RecursoMineravel.EmitirAviso("Sua vida já está cheia!");
+            RecursoMineravel.EmitirAviso("Vida já está cheia!");
             return;
         }
 
-        InventarioAlquimista inventario = InventarioAlquimista.Instance;
-        if (inventario != null && inventario.TentarConsumir(TipoIngrediente.Fruta, 1))
+        InventarioAlquimista inv = InventarioAlquimista.Instance;
+        if (inv == null) return;
+
+        if (inv.PocoesVida > 0) TentarUsarPocaoVida();
+        else TentarComerFruta();
+    }
+
+    private void TentarComerFruta()
+    {
+        if (_playerVida == null) _playerVida = GetComponent<PlayerVida>();
+        if (_playerVida == null || _playerVida.EstaMorto) return;
+
+        if (_playerVida.EstaVidaCheia)
+        {
+            RecursoMineravel.EmitirAviso("Vida já está cheia!");
+            return;
+        }
+
+        InventarioAlquimista inv = InventarioAlquimista.Instance;
+        if (inv != null && inv.TentarConsumir(TipoIngrediente.Fruta, 1))
         {
             _playerVida.RecuperarVida(1);
-            RecursoMineravel.EmitirAviso("Você comeu 1 Fruta e recuperou +1 de Vida!");
+            EfeitosVisuais2D.CriarBurstParticulas(transform.position, new Color(0.42f, 0.96f, 0.48f, 1f), 10, 2.2f);
+            EfeitosVisuais2D.CriarTextoFlutuante(transform.position, "+1 Vida!", new Color(0.45f, 1f, 0.55f, 1f));
+            RecursoMineravel.EmitirAviso("Você comeu 1 Fruta (+1 Vida)!");
         }
         else
         {
-            RecursoMineravel.EmitirAviso("Sem Frutas na mochila para recuperar vida!");
+            RecursoMineravel.EmitirAviso("Sem Frutas na mochila! Colha nos arbustos da ilha.");
+        }
+    }
+
+    private void TentarUsarPocaoVida()
+    {
+        if (_playerVida == null) _playerVida = GetComponent<PlayerVida>();
+        if (_playerVida == null || _playerVida.EstaMorto) return;
+
+        if (_playerVida.EstaVidaCheia)
+        {
+            RecursoMineravel.EmitirAviso("Vida já está cheia!");
+            return;
+        }
+
+        InventarioAlquimista inv = InventarioAlquimista.Instance;
+        if (inv != null && inv.ConsumirPocaoVida())
+        {
+            _playerVida.RecuperarVida(2);
+            EfeitosVisuais2D.CriarBurstParticulas(transform.position, new Color(1f, 0.35f, 0.55f, 1f), 14, 2.5f);
+            EfeitosVisuais2D.CriarTextoFlutuante(transform.position, "+2 Vida!", new Color(0.45f, 1f, 0.55f, 1f));
+            RecursoMineravel.EmitirAviso("Poção de Vida usada (+2 Vida)!");
+        }
+        else
+        {
+            RecursoMineravel.EmitirAviso("Sem Poções de Vida! Crie na Bancada (2 Frutas, 1 Essência).");
+        }
+    }
+
+    private void TentarUsarElixirVelocidade()
+    {
+        InventarioAlquimista inv = InventarioAlquimista.Instance;
+        if (inv == null || _playerMovement == null) return;
+
+        if (inv.ConsumirPocaoVelocidade())
+        {
+            _playerMovement.AtivarVelocidadeExtra(1.5f, 10f);
+            EfeitosVisuais2D.CriarTextoFlutuante(transform.position, "Velocidade +50%!", new Color(0.35f, 0.96f, 1f, 1f));
+            RecursoMineravel.EmitirAviso("Elixir de Velocidade ativado (+50% por 10s)!");
+        }
+        else
+        {
+            RecursoMineravel.EmitirAviso("Sem Elixir de Velocidade! Crie na Bancada (2 Frutas, 1 Cristal).");
         }
     }
 
@@ -158,105 +328,123 @@ public class PlayerAcoes : MonoBehaviour
         }
     }
 
-    private void ExecutarAtaque()
+    private void SpawnarEfeitoCorte(Vector2 posicao, Vector2 direcao, bool golpeEspada)
     {
-        Vector2 direcao = _playerMovement != null && _playerMovement.UltimaDirecao.sqrMagnitude > 0.001f
-            ? _playerMovement.UltimaDirecao.normalized
-            : Vector2.down;
+        if (_spriteCorte == null) return;
 
-        Vector2 centroGolpe = (Vector2)transform.position + (direcao * _distanciaAtaque);
+        GameObject go = new GameObject("EfeitoCorte2D");
+        go.transform.position = new Vector3(posicao.x, posicao.y, 0f);
+        float angulo = Mathf.Atan2(direcao.y, direcao.x) * Mathf.Rad2Deg;
+        go.transform.rotation = Quaternion.Euler(0f, 0f, angulo);
+        go.transform.localScale = golpeEspada ? new Vector3(1.35f, 1.35f, 1f) : new Vector3(1.0f, 1.0f, 1f);
 
-        bool temPicareta = InventarioAlquimista.Instance != null && InventarioAlquimista.Instance.TemPicareta;
-        int dano = temPicareta ? _danoPicareta : _danoMaos;
+        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = _spriteCorte;
+        sr.color = golpeEspada
+            ? new Color(0.55f, 0.96f, 1f, 0.92f)
+            : new Color(1f, 1f, 1f, 0.72f);
+        sr.sortingOrder = _srPlayer != null ? _srPlayer.sortingOrder + 5 : 5500;
 
-        Collider2D[] atingidos = Physics2D.OverlapCircleAll(centroGolpe, _raioAtaque);
-        for (int i = 0; i < atingidos.Length; i++)
+        Destroy(go, 0.14f);
+    }
+
+    private Sprite ObterSpriteNaMao(out bool ehConsumivel)
+    {
+        ehConsumivel = false;
+        InventarioAlquimista inv = InventarioAlquimista.Instance;
+        TipoSlotHotbar slot = HotbarAlquimista.Instance != null
+            ? HotbarAlquimista.Instance.TipoSlotAtual
+            : TipoSlotHotbar.Picareta;
+
+        if (inv == null) return null;
+
+        switch (slot)
         {
-            RecursoMineravel recurso = atingidos[i].GetComponent<RecursoMineravel>();
-            if (recurso != null)
-            {
-                recurso.ReceberGolpe(dano, temPicareta);
-            }
-
-            InimigoElemental inimigo = atingidos[i].GetComponent<InimigoElemental>();
-            if (inimigo != null)
-            {
-                Vector2 dirEmpurrao = ((Vector2)inimigo.transform.position - (Vector2)transform.position);
-                if (dirEmpurrao.sqrMagnitude < 0.001f) dirEmpurrao = direcao;
-                inimigo.ReceberDano(dano, dirEmpurrao.normalized);
-            }
-        }
-
-        if (_visualFerramenta != null)
-        {
-            StopAllCoroutines();
-            StartCoroutine(RotinaSwingGolpe(direcao, temPicareta));
+            case TipoSlotHotbar.Picareta:
+                return inv.TemPicareta ? _spritePicareta : null;
+            case TipoSlotHotbar.Espada:
+                return inv.TemEspada ? _spriteEspada : null;
+            case TipoSlotHotbar.Fruta:
+                ehConsumivel = true;
+                return inv.ObterQuantidade(TipoIngrediente.Fruta) > 0 ? _spriteFruta : null;
+            case TipoSlotHotbar.PocaoVida:
+                ehConsumivel = true;
+                return inv.PocoesVida > 0 ? _spritePocaoVida : null;
+            case TipoSlotHotbar.ElixirVelocidade:
+                ehConsumivel = true;
+                return inv.PocoesVelocidade > 0 ? _spriteElixirVel : null;
+            default:
+                return null;
         }
     }
 
-    private void AtualizarVisualFerramenta()
+    private void AtualizarVisualMao()
     {
-        if (_visualFerramenta == null) return;
+        if (_visualFerramenta == null || _srFerramenta == null) return;
 
-        bool temPicareta = InventarioAlquimista.Instance != null && InventarioAlquimista.Instance.TemPicareta;
+        Sprite sp = ObterSpriteNaMao(out bool consumivel);
+        bool mostrar = sp != null;
+
         if (!_emSwing)
         {
-            _visualFerramenta.gameObject.SetActive(temPicareta);
+            _visualFerramenta.gameObject.SetActive(mostrar);
         }
 
+        if (mostrar)
+        {
+            _srFerramenta.sprite = sp;
+            _srFerramenta.color = Color.white;
+            _visualFerramenta.localScale = consumivel ? new Vector3(0.52f, 0.52f, 1f) : new Vector3(0.88f, 0.88f, 1f);
+        }
+    }
+
+    private void AtualizarPosicaoMaoIdle()
+    {
+        if (_visualFerramenta == null || _emSwing || !_visualFerramenta.gameObject.activeSelf) return;
+
+        bool viradoEsquerda = _srPlayer != null && _srPlayer.flipX;
+        float ladoX = viradoEsquerda ? -0.44f : 0.44f;
+        _visualFerramenta.localPosition = new Vector3(ladoX, -0.10f, 0f);
+        _visualFerramenta.localRotation = Quaternion.Euler(0f, 0f, viradoEsquerda ? 18f : -18f);
         if (_srFerramenta != null)
         {
-            _srFerramenta.color = temPicareta
-                ? new Color(0.75f, 0.82f, 0.90f, 1f)
-                : new Color(1f, 1f, 1f, 0.75f);
+            _srFerramenta.flipX = viradoEsquerda;
         }
     }
 
-    private void AtualizarPosicaoFerramentaIdle()
-    {
-        if (_visualFerramenta == null || _emSwing) return;
-
-        bool temPicareta = InventarioAlquimista.Instance != null && InventarioAlquimista.Instance.TemPicareta;
-        if (!temPicareta) return;
-
-        Vector2 dir = _playerMovement != null ? _playerMovement.UltimaDirecao : Vector2.right;
-        float ladoX = dir.x < -0.01f ? -0.55f : 0.55f;
-        _visualFerramenta.localPosition = new Vector3(ladoX, -0.05f, 0f);
-        _visualFerramenta.localRotation = Quaternion.Euler(0f, 0f, ladoX < 0f ? 35f : -35f);
-    }
-
-    private IEnumerator RotinaSwingGolpe(Vector2 direcao, bool temPicareta)
+    private IEnumerator RotinaSwingGolpe(Vector2 direcao, bool temFerramentaNaMao)
     {
         _emSwing = true;
-        _visualFerramenta.gameObject.SetActive(true);
+        _visualFerramenta.gameObject.SetActive(temFerramentaNaMao);
 
-        if (_srFerramenta != null)
+        if (temFerramentaNaMao)
         {
-            _srFerramenta.color = temPicareta
-                ? new Color(0.82f, 0.92f, 1f, 1f)
-                : new Color(1f, 1f, 1f, 0.8f);
+            if (_srFerramenta != null) _srFerramenta.flipX = false;
+            float anguloBase = Mathf.Atan2(direcao.y, direcao.x) * Mathf.Rad2Deg;
+            float anguloInicio = anguloBase + 65f;
+            float anguloFim = anguloBase - 65f;
+
+            float t = 0f;
+            while (t < _duracaoSwing)
+            {
+                t += Time.deltaTime;
+                float p = Mathf.Clamp01(t / _duracaoSwing);
+                float anguloAtual = Mathf.Lerp(anguloInicio, anguloFim, p);
+                float rad = anguloAtual * Mathf.Deg2Rad;
+                Vector3 offset = new Vector3(Mathf.Cos(rad), Mathf.Sin(rad), 0f) * (_distanciaAtaque * 0.72f);
+
+                _visualFerramenta.localPosition = offset;
+                _visualFerramenta.localRotation = Quaternion.Euler(0f, 0f, anguloAtual - 45f);
+                yield return null;
+            }
         }
-
-        float anguloBase = Mathf.Atan2(direcao.y, direcao.x) * Mathf.Rad2Deg;
-        float anguloInicio = anguloBase + 55f;
-        float anguloFim = anguloBase - 55f;
-
-        float t = 0f;
-        while (t < _duracaoSwing)
+        else
         {
-            t += Time.deltaTime;
-            float p = Mathf.Clamp01(t / _duracaoSwing);
-            float anguloAtual = Mathf.Lerp(anguloInicio, anguloFim, p);
-            float rad = anguloAtual * Mathf.Deg2Rad;
-            Vector3 offset = new Vector3(Mathf.Cos(rad), Mathf.Sin(rad), 0f) * (_distanciaAtaque * 0.85f);
-
-            _visualFerramenta.localPosition = offset;
-            _visualFerramenta.localRotation = Quaternion.Euler(0f, 0f, anguloAtual - 90f);
-            yield return null;
+            yield return new WaitForSeconds(_duracaoSwing);
         }
 
         _emSwing = false;
-        AtualizarVisualFerramenta();
-        AtualizarPosicaoFerramentaIdle();
+        AtualizarVisualMao();
+        AtualizarPosicaoMaoIdle();
     }
 }
