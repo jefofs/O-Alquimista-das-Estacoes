@@ -34,6 +34,7 @@ public static partial class GeradorSpritesPixelArt
         GerarSpritesRaiz(sobrescrever);
         GerarTilesSazonais(sobrescrever);
         GerarSpritesSazonaisEInimigos(sobrescrever);
+        GerarPersonagensEInimigosAnimados(sobrescrever);
 
         AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
         ConfigurarImportacaoTodos();
@@ -51,12 +52,17 @@ public static partial class GeradorSpritesPixelArt
             if (nome.StartsWith("Alquimista_") ||
                 nome.StartsWith("Ferramenta_") ||
                 nome.StartsWith("Fenda_Elemental") ||
-                nome == "No_Raiz" ||
+                nome.StartsWith("No_") ||
                 nome.StartsWith("Arvore_") ||
                 nome.StartsWith("Rocha_") ||
                 nome.StartsWith("Cristal_") ||
                 nome.StartsWith("Inimigo_") ||
-                nome.StartsWith("Geiser_"))
+                nome.StartsWith("Geiser_") ||
+                nome.StartsWith("Escorpiao_") ||
+                nome.StartsWith("Esqueleto_") ||
+                nome.StartsWith("Espectro_") ||
+                nome.StartsWith("GolemMagma_") ||
+                nome == "Slime_0" || nome == "Slime_1" || nome == "Slime_2")
             {
                 ppu = 24f;
             }

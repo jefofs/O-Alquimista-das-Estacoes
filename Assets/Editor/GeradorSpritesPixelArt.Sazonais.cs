@@ -3,7 +3,7 @@ using UnityEngine;
 
 public static partial class GeradorSpritesPixelArt
 {
-    private static readonly Color32 ContornoEscuro = new Color32(27, 21, 37, 255); // #1B1525
+    private static readonly Color32 ContornoEscuro = new Color32(26, 21, 38, 255); // #1A1526
 
     private static void GerarSpritesSazonaisEInimigos(bool sobrescrever)
     {
@@ -12,18 +12,19 @@ public static partial class GeradorSpritesPixelArt
         GerarArbustosSazonais(sobrescrever);
         GerarRochasSazonais(sobrescrever);
         GerarCristaisSazonais(sobrescrever);
+        GerarIngredientesSazonais(sobrescrever);
+        GerarPontesNaturais(sobrescrever);
         GerarDecoracoesSazonais(sobrescrever);
         GerarExtrasMecanicas(sobrescrever);
         GerarProjeteis(sobrescrever);
-        GerarQuatroInimigosSazonais(sobrescrever);
     }
 
     private static void FillEllipse(Texture2D tex, float cx, float cy, float rx, float ry, Color32 cor)
     {
-        int xMin = Mathf.Max(0, Mathf.FloorToInt(cx - rx));
-        int xMax = Mathf.Min(tex.width - 1, Mathf.CeilToInt(cx + rx));
-        int yMin = Mathf.Max(0, Mathf.FloorToInt(cy - ry));
-        int yMax = Mathf.Min(tex.height - 1, Mathf.CeilToInt(cy + ry));
+        int xMin = Mathf.Max(1, Mathf.FloorToInt(cx - rx));
+        int xMax = Mathf.Min(tex.width - 2, Mathf.CeilToInt(cx + rx));
+        int yMin = Mathf.Max(1, Mathf.FloorToInt(cy - ry));
+        int yMax = Mathf.Min(tex.height - 2, Mathf.CeilToInt(cy + ry));
 
         for (int y = yMin; y <= yMax; y++)
         {
@@ -57,107 +58,184 @@ public static partial class GeradorSpritesPixelArt
 
     private static void GerarArvoresSazonais(bool sobrescrever)
     {
-        // 1. Arvore_Verao.png (Palmeira tropical 32x32)
+        // 1. Arvore_Primavera.png (32x32 grounded at y=2)
         {
             Texture2D tex = CriarTexturaLimpa(32, 32);
-            Color32 trD = new Color32(138, 88, 46, 255);
-            Color32 trL = new Color32(178, 122, 68, 255);
-            Color32 frD = new Color32(46, 138, 52, 255);
-            Color32 frM = new Color32(78, 186, 68, 255);
-            Color32 frH = new Color32(132, 224, 92, 255);
-            Color32 coco = new Color32(110, 66, 34, 255);
+            Color32 trD = new Color32(98, 56, 32, 255);
+            Color32 trM = new Color32(138, 84, 48, 255);
+            Color32 trL = new Color32(174, 112, 66, 255);
+            Color32 flD = new Color32(34, 108, 48, 255);
+            Color32 flM = new Color32(58, 162, 66, 255);
+            Color32 flL = new Color32(106, 208, 86, 255);
+            Color32 flH = new Color32(162, 236, 118, 255);
+            Color32 flor = new Color32(255, 168, 204, 255);
 
-            for (int y = 3; y <= 19; y++)
+            // Tronco + raízes firmes na base (y = 2)
+            FillRect(tex, 12, 2, 8, 2, trD);
+            FillRect(tex, 13, 2, 6, 11, trM);
+            FillRect(tex, 14, 3, 2, 9, trL);
+            FillRect(tex, 17, 2, 2, 9, trD);
+
+            // Copa frondosa em 4 camadas
+            FillEllipse(tex, 16, 18, 11.5f, 9.5f, flD);
+            FillEllipse(tex, 13, 19, 8f, 7f, flM);
+            FillEllipse(tex, 20, 18, 7f, 6.5f, flM);
+            FillEllipse(tex, 15, 22, 8.5f, 5.5f, flL);
+            FillEllipse(tex, 12, 24, 4.5f, 3f, flH);
+            // Flores sutis
+            SetPx(tex, 10, 20, flor); SetPx(tex, 11, 20, flor);
+            SetPx(tex, 18, 24, flor); SetPx(tex, 21, 17, flor);
+            SetPx(tex, 14, 15, flor);
+
+            AplicarContorno(tex, ContornoEscuro);
+            SalvarTextura($"{PastaPixelArt}/Arvore_Primavera.png", tex, sobrescrever);
+        }
+
+        // 2. Arvore_Verao.png (Palmeira tropical estilizada 32x32, base y=2)
+        {
+            Texture2D tex = CriarTexturaLimpa(32, 32);
+            Color32 trD = new Color32(118, 70, 36, 255);
+            Color32 trM = new Color32(164, 106, 54, 255);
+            Color32 trL = new Color32(204, 142, 78, 255);
+            Color32 frD = new Color32(36, 118, 48, 255);
+            Color32 frM = new Color32(68, 174, 62, 255);
+            Color32 frL = new Color32(124, 218, 84, 255);
+            Color32 frH = new Color32(178, 244, 124, 255);
+            Color32 cocoD = new Color32(88, 48, 24, 255);
+            Color32 cocoL = new Color32(138, 82, 42, 255);
+
+            // Base de raízes na areia y=2 e tronco curvado segmentado
+            FillRect(tex, 11, 2, 6, 2, trD);
+            for (int y = 2; y <= 20; y++)
             {
-                int cx = 15 + Mathf.RoundToInt(Mathf.Sin((y - 3) * 0.2f) * 1.5f);
-                FillRect(tex, cx - 1, y, 3, 1, (y % 3 == 0) ? trD : trL);
-                SetPx(tex, cx - 1, y, trD);
+                int cx = 13 + Mathf.RoundToInt(Mathf.Sin((y - 2) * 0.16f) * 2.5f);
+                Color32 baseC = (y % 3 == 0) ? trD : trM;
+                FillRect(tex, cx - 1, y, 4, 1, baseC);
+                SetPx(tex, cx - 1, y, trL);
+                SetPx(tex, cx + 2, y, trD);
             }
-            // Folhas da palmeira em 5 arcos
-            FillEllipse(tex, 9, 21, 6, 2, frM);
-            FillEllipse(tex, 8, 22, 5, 1, frH);
-            FillEllipse(tex, 23, 21, 6, 2, frM);
-            FillEllipse(tex, 22, 22, 5, 1, frH);
-            FillEllipse(tex, 16, 25, 6, 2, frM);
-            FillEllipse(tex, 15, 26, 4, 1, frH);
-            FillEllipse(tex, 11, 18, 4, 2, frD);
-            FillEllipse(tex, 21, 18, 4, 2, frD);
-            // Cocos
-            FillEllipse(tex, 14, 19, 1.4f, 1.4f, coco);
-            FillEllipse(tex, 18, 19, 1.4f, 1.4f, coco);
+            // 5 folhas longas em arcos suaves
+            FillEllipse(tex, 8, 21, 6.2f, 2.2f, frD);
+            FillEllipse(tex, 8, 22, 5.4f, 1.5f, frM);
+            FillEllipse(tex, 7, 23, 3.8f, 1.0f, frL);
+
+            FillEllipse(tex, 24, 21, 6.0f, 2.2f, frD);
+            FillEllipse(tex, 24, 22, 5.2f, 1.5f, frM);
+            FillEllipse(tex, 23, 23, 3.5f, 1.0f, frL);
+
+            FillEllipse(tex, 10, 17, 4.5f, 2.0f, frD);
+            FillEllipse(tex, 22, 17, 4.5f, 2.0f, frD);
+
+            FillEllipse(tex, 16, 25, 6.5f, 2.4f, frM);
+            FillEllipse(tex, 15, 26, 5.0f, 1.5f, frL);
+            FillEllipse(tex, 14, 27, 2.8f, 0.9f, frH);
+
+            // 2 cocos sob a copa
+            FillEllipse(tex, 13.5f, 19.5f, 1.7f, 1.7f, cocoD);
+            SetPx(tex, 13, 20, cocoL);
+            FillEllipse(tex, 17.5f, 19.5f, 1.7f, 1.7f, cocoD);
+            SetPx(tex, 17, 20, cocoL);
 
             AplicarContorno(tex, ContornoEscuro);
             SalvarTextura($"{PastaPixelArt}/Arvore_Verao.png", tex, sobrescrever);
         }
 
-        // 2. Arvore_Outono.png (Bordo laranja/avermelhado 32x32)
+        // 3. Arvore_Outono.png (Bordo frondoso dourado/laranja/carmesim + folhas na base y=2)
         {
             Texture2D tex = CriarTexturaLimpa(32, 32);
-            FillRect(tex, 14, 3, 4, 11, new Color32(126, 74, 42, 255));
-            FillRect(tex, 15, 4, 2, 9, new Color32(162, 102, 58, 255));
-            Color32 fD = new Color32(184, 58, 32, 255);
-            Color32 fM = new Color32(232, 112, 36, 255);
-            Color32 fH = new Color32(252, 184, 58, 255);
-            FillEllipse(tex, 16, 18, 10, 9, fD);
-            FillEllipse(tex, 12, 20, 6, 6, fM);
-            FillEllipse(tex, 20, 19, 6, 6, fM);
-            FillEllipse(tex, 16, 22, 7, 5, fM);
-            FillEllipse(tex, 14, 24, 4, 3, fH);
-            FillEllipse(tex, 19, 21, 3, 2, fH);
+            Color32 trD = new Color32(94, 52, 30, 255);
+            Color32 trM = new Color32(136, 78, 44, 255);
+            Color32 trL = new Color32(168, 104, 58, 255);
+            Color32 fD = new Color32(168, 44, 32, 255);
+            Color32 fM = new Color32(226, 98, 34, 255);
+            Color32 fL = new Color32(248, 162, 46, 255);
+            Color32 fH = new Color32(255, 218, 92, 255);
+
+            FillRect(tex, 12, 2, 8, 2, trD);
+            FillRect(tex, 13, 2, 6, 11, trM);
+            FillRect(tex, 14, 3, 2, 9, trL);
+            FillRect(tex, 17, 2, 2, 9, trD);
+
+            FillEllipse(tex, 16, 18, 11.5f, 9.5f, fD);
+            FillEllipse(tex, 12, 19, 7.5f, 6.8f, fM);
+            FillEllipse(tex, 20, 18, 7.2f, 6.2f, fM);
+            FillEllipse(tex, 15, 22, 8.2f, 5.2f, fL);
+            FillEllipse(tex, 13, 24, 4.5f, 2.8f, fH);
+            // Folhinhas caídas na base
+            SetPx(tex, 10, 2, fM); SetPx(tex, 11, 2, fL);
+            SetPx(tex, 21, 2, fD); SetPx(tex, 20, 3, fM);
+
             AplicarContorno(tex, ContornoEscuro);
             SalvarTextura($"{PastaPixelArt}/Arvore_Outono.png", tex, sobrescrever);
         }
 
-        // 3. Arvore_Inverno.png (Pinheiro com neve 32x32)
+        // 4. Arvore_Inverno.png (Pinheiro 3 camadas com neve espessa, base y=2)
         {
             Texture2D tex = CriarTexturaLimpa(32, 32);
-            FillRect(tex, 14, 2, 4, 7, new Color32(108, 68, 42, 255));
-            Color32 pinD = new Color32(36, 98, 78, 255);
-            Color32 pinL = new Color32(58, 138, 108, 255);
-            Color32 neve = new Color32(236, 248, 255, 255);
-            Color32 neveS = new Color32(184, 220, 245, 255);
+            Color32 trD = new Color32(84, 48, 30, 255);
+            Color32 trM = new Color32(118, 72, 44, 255);
+            Color32 pinD = new Color32(28, 86, 74, 255);
+            Color32 pinM = new Color32(46, 124, 102, 255);
+            Color32 pinL = new Color32(74, 156, 126, 255);
+            Color32 nvD = new Color32(168, 208, 240, 255);
+            Color32 nvM = new Color32(218, 238, 255, 255);
+            Color32 nvH = new Color32(248, 252, 255, 255);
+
+            FillRect(tex, 13, 2, 6, 7, trM);
+            FillRect(tex, 16, 2, 3, 7, trD);
 
             for (int tier = 0; tier < 3; tier++)
             {
-                int yBase = 8 + tier * 6;
-                int halfW = 10 - tier * 2;
-                for (int dy = 0; dy < 8; dy++)
+                int yBase = 7 + tier * 6;
+                int halfW = 11 - tier * 2;
+                for (int dy = 0; dy < 9; dy++)
                 {
                     int w = Mathf.Max(1, halfW - dy);
-                    FillRect(tex, 16 - w, yBase + dy, w * 2, 1, (dy > 4) ? neve : (dy > 2 ? pinL : pinD));
-                    if (dy == 4 && w > 2) FillRect(tex, 16 - w + 1, yBase + dy, w * 2 - 2, 1, neveS);
+                    for (int x = 16 - w; x < 16 + w; x++)
+                    {
+                        bool ladoEsq = x < 16;
+                        Color32 c = dy >= 5 ? (ladoEsq ? nvH : nvM)
+                                  : (dy == 4 ? nvD : (ladoEsq ? (dy > 1 ? pinL : pinM) : pinD));
+                        SetPx(tex, x, yBase + dy, c);
+                    }
                 }
             }
-            FillRect(tex, 15, 26, 2, 3, neve);
+            FillRect(tex, 15, 27, 2, 3, nvH);
+
             AplicarContorno(tex, ContornoEscuro);
             SalvarTextura($"{PastaPixelArt}/Arvore_Inverno.png", tex, sobrescrever);
         }
 
-        // 4. Arvore_Vulcao.png (Árvore petrificada cinza com brasas laranjas 32x32)
+        // 5. Arvore_Vulcao.png (Petrificada cinza-carvão com rachaduras & folhas/brasas, base y=2)
         {
             Texture2D tex = CriarTexturaLimpa(32, 32);
-            Color32 cinD = new Color32(94, 88, 102, 255);
-            Color32 cinM = new Color32(128, 122, 138, 255);
-            Color32 cinL = new Color32(162, 156, 174, 255);
-            Color32 brasa = new Color32(255, 118, 32, 255);
-            Color32 brasaH = new Color32(255, 206, 72, 255);
+            Color32 cD = new Color32(78, 72, 86, 255);
+            Color32 cM = new Color32(114, 108, 126, 255);
+            Color32 cL = new Color32(148, 140, 160, 255);
+            Color32 brD = new Color32(224, 62, 24, 255);
+            Color32 brM = new Color32(255, 132, 36, 255);
+            Color32 brH = new Color32(255, 224, 92, 255);
 
-            FillRect(tex, 13, 3, 6, 14, cinD);
-            FillRect(tex, 14, 4, 3, 12, cinM);
-            // Galhos petrificados
-            DrawLinePx(tex, 14, 15, 7, 23, cinM);
-            DrawLinePx(tex, 15, 15, 8, 24, cinL);
-            DrawLinePx(tex, 17, 15, 24, 22, cinM);
-            DrawLinePx(tex, 16, 16, 23, 23, cinL);
-            DrawLinePx(tex, 16, 17, 16, 26, cinM);
-            FillEllipse(tex, 10, 22, 4, 3, cinD);
-            FillEllipse(tex, 21, 21, 4, 3, cinD);
-            FillEllipse(tex, 16, 24, 4, 3, cinM);
-            // Brasas brilhantes
-            SetPx(tex, 15, 9, brasa); SetPx(tex, 16, 10, brasaH);
-            SetPx(tex, 9, 23, brasa); SetPx(tex, 10, 23, brasaH);
-            SetPx(tex, 21, 21, brasa); SetPx(tex, 16, 25, brasaH);
-            SetPx(tex, 15, 25, brasa);
+            // Tronco largo retorcido com raízes no y=2
+            FillRect(tex, 11, 2, 10, 3, cD);
+            FillRect(tex, 13, 2, 6, 14, cM);
+            FillRect(tex, 13, 3, 2, 12, cL);
+            FillRect(tex, 17, 2, 2, 13, cD);
+
+            // Galhos espessos + pequenas pontas incandescentes
+            DrawLinePx(tex, 14, 14, 7, 22, cM); DrawLinePx(tex, 15, 14, 8, 23, cL);
+            DrawLinePx(tex, 17, 14, 24, 21, cM); DrawLinePx(tex, 16, 15, 23, 22, cL);
+            DrawLinePx(tex, 16, 16, 16, 25, cM);
+            FillEllipse(tex, 8, 22, 4.2f, 3.2f, cD);
+            FillEllipse(tex, 23, 21, 4.2f, 3.2f, cD);
+            FillEllipse(tex, 16, 25, 4.8f, 3.5f, cM);
+
+            // Rachaduras de brasa no tronco e faíscas nas pontas
+            DrawLinePx(tex, 15, 4, 16, 11, brD);
+            SetPx(tex, 15, 7, brM); SetPx(tex, 16, 9, brH);
+            FillEllipse(tex, 8, 23, 1.5f, 1.2f, brM); SetPx(tex, 8, 23, brH);
+            FillEllipse(tex, 23, 22, 1.5f, 1.2f, brM); SetPx(tex, 23, 22, brH);
+            FillEllipse(tex, 16, 26, 2.0f, 1.4f, brM); SetPx(tex, 15, 26, brH);
 
             AplicarContorno(tex, ContornoEscuro);
             SalvarTextura($"{PastaPixelArt}/Arvore_Vulcao.png", tex, sobrescrever);
@@ -167,12 +245,12 @@ public static partial class GeradorSpritesPixelArt
     private static void GerarArbustosSazonais(bool sobrescrever)
     {
         GerarParArbusto("Arbusto_Verao_Vazio.png", "Arbusto_Verao_Cheio.png",
-            new Color32(46, 142, 54, 255), new Color32(82, 188, 68, 255), new Color32(138, 224, 96, 255),
-            new Color32(255, 138, 32, 255), new Color32(255, 214, 98, 255), sobrescrever);
+            new Color32(42, 134, 52, 255), new Color32(78, 184, 64, 255), new Color32(138, 226, 94, 255),
+            new Color32(255, 136, 30, 255), new Color32(255, 222, 108, 255), sobrescrever);
 
         GerarParArbusto("Arbusto_Outono_Vazio.png", "Arbusto_Outono_Cheio.png",
-            new Color32(134, 78, 38, 255), new Color32(178, 108, 48, 255), new Color32(214, 148, 72, 255),
-            new Color32(158, 52, 198, 255), new Color32(226, 136, 255, 255), sobrescrever);
+            new Color32(134, 78, 38, 255), new Color32(178, 108, 48, 255), new Color32(218, 152, 74, 255),
+            new Color32(162, 52, 204, 255), new Color32(232, 146, 255, 255), sobrescrever);
 
         GerarParArbusto("Arbusto_Inverno_Vazio.png", "Arbusto_Inverno_Cheio.png",
             new Color32(58, 122, 148, 255), new Color32(118, 192, 224, 255), new Color32(236, 248, 255, 255),
@@ -205,6 +283,7 @@ public static partial class GeradorSpritesPixelArt
         };
         string[] vazio = {
             "................",
+            "................",
             "....kkkkkkkk....",
             "..kkhhhhhhhhkk..",
             ".khhmmmmmmmmhhk.",
@@ -218,10 +297,10 @@ public static partial class GeradorSpritesPixelArt
             ".kddddddddddddk.",
             "..kkkkkkkkkkkk..",
             "................",
-            "................",
             "................"
         };
         string[] cheio = {
+            "................",
             "................",
             "....kkkkkkkk....",
             "..kkhhhhhhhhkk..",
@@ -236,7 +315,6 @@ public static partial class GeradorSpritesPixelArt
             ".kddddffddddddk.",
             "..kkkkkkkkkkkk..",
             "................",
-            "................",
             "................"
         };
         SalvarTexturaDeMapa(PastaPixelArt, nomeVazio, vazio, pal, sobrescrever);
@@ -245,87 +323,350 @@ public static partial class GeradorSpritesPixelArt
 
     private static void GerarRochasSazonais(bool sobrescrever)
     {
-        // Rocha_Verao (arenítica clara), Rocha_Inverno (com gelo), Rocha_Vulcao (obsidiana com veios laranja)
-        DesenharRocha24("Rocha_Verao.png",
-            new Color32(182, 134, 82, 255), new Color32(218, 174, 114, 255), new Color32(246, 214, 158, 255),
-            false, Color.clear, sobrescrever);
+        // Rocha 32x32 grounded at y=2 com facetas e base do bioma
+        DesenharRocha32("Rocha_Verao.png",
+            new Color32(166, 118, 68, 255), new Color32(208, 162, 102, 255),
+            new Color32(236, 198, 134, 255), new Color32(252, 232, 178, 255),
+            new Color32(242, 210, 139, 255), false, Color.clear, false, sobrescrever);
 
-        DesenharRocha24("Rocha_Inverno.png",
-            new Color32(106, 134, 168, 255), new Color32(152, 184, 216, 255), new Color32(232, 246, 255, 255),
-            false, Color.clear, sobrescrever);
+        DesenharRocha32("Rocha_Outono.png",
+            new Color32(102, 102, 112, 255), new Color32(142, 144, 156, 255),
+            new Color32(182, 184, 196, 255), new Color32(214, 216, 224, 255),
+            new Color32(226, 118, 42, 255), false, Color.clear, true, sobrescrever);
 
-        DesenharRocha24("Rocha_Vulcao.png",
-            new Color32(72, 64, 84, 255), new Color32(106, 98, 122, 255), new Color32(142, 132, 158, 255),
-            true, new Color32(255, 116, 36, 255), sobrescrever);
+        DesenharRocha32("Rocha_Inverno.png",
+            new Color32(82, 108, 142, 255), new Color32(124, 156, 192, 255),
+            new Color32(214, 236, 255, 255), new Color32(248, 252, 255, 255),
+            new Color32(198, 226, 248, 255), false, Color.clear, false, sobrescrever);
+
+        DesenharRocha32("Rocha_Vulcao.png",
+            new Color32(58, 52, 72, 255), new Color32(88, 80, 106, 255),
+            new Color32(124, 116, 144, 255), new Color32(158, 148, 178, 255),
+            new Color32(114, 106, 126, 255), true, new Color32(255, 112, 32, 255), false, sobrescrever);
     }
 
-    private static void DesenharRocha24(
+    private static void DesenharRocha32(
         string nome,
-        Color32 baseD,
-        Color32 baseM,
-        Color32 brilho,
-        bool temVeio,
+        Color32 corD,
+        Color32 corM,
+        Color32 corL,
+        Color32 corH,
+        Color32 corBaseChao,
+        bool veioLava,
         Color32 corVeio,
+        bool musgoOutono,
         bool sobrescrever)
     {
-        Texture2D tex = CriarTexturaLimpa(24, 24);
-        FillEllipse(tex, 12, 10, 8.2f, 6.2f, baseD);
-        FillEllipse(tex, 11.5f, 11.5f, 7f, 4.8f, baseM);
-        FillEllipse(tex, 9.5f, 13.5f, 4.2f, 2.2f, brilho);
-        if (temVeio)
+        Texture2D tex = CriarTexturaLimpa(32, 32);
+        // Base achatada encaixada no chão y=2
+        FillEllipse(tex, 16, 5.5f, 11.5f, 3.6f, corD);
+        FillEllipse(tex, 16, 11.5f, 11.2f, 9.2f, corD);
+        FillEllipse(tex, 15, 13.0f, 9.6f, 7.6f, corM);
+        FillEllipse(tex, 13.5f, 15.5f, 6.8f, 4.8f, corL);
+        FillEllipse(tex, 12.0f, 17.8f, 3.6f, 2.0f, corH);
+        // Sub-pedra lateral
+        FillEllipse(tex, 24, 7.5f, 4.2f, 3.5f, corD);
+        FillEllipse(tex, 23.5f, 8.5f, 3.0f, 2.4f, corM);
+
+        // Detalhes na base encaixada
+        FillRect(tex, 7, 2, 18, 2, corBaseChao);
+
+        if (musgoOutono)
         {
-            DrawLinePx(tex, 7, 11, 11, 9, corVeio);
-            DrawLinePx(tex, 11, 9, 14, 12, corVeio);
-            DrawLinePx(tex, 14, 12, 17, 8, corVeio);
-            SetPx(tex, 11, 9, new Color32(255, 214, 88, 255));
+            FillEllipse(tex, 11, 5, 3, 1.5f, new Color32(96, 146, 54, 255));
+            SetPx(tex, 20, 4, new Color32(246, 172, 48, 255));
         }
+
+        if (veioLava)
+        {
+            DrawLinePx(tex, 9, 13, 14, 10, corVeio);
+            DrawLinePx(tex, 14, 10, 19, 14, corVeio);
+            DrawLinePx(tex, 14, 10, 15, 5, new Color32(255, 224, 88, 255));
+            SetPx(tex, 23, 8, corVeio);
+        }
+
         AplicarContorno(tex, ContornoEscuro);
         SalvarTextura($"{PastaPixelArt}/{nome}", tex, sobrescrever);
     }
 
     private static void GerarCristaisSazonais(bool sobrescrever)
     {
-        DesenharCristal24("Cristal_Verao.png",
-            new Color32(204, 132, 24, 255), new Color32(255, 198, 48, 255), new Color32(255, 246, 158, 255), sobrescrever);
-        DesenharCristal24("Cristal_Outono.png",
-            new Color32(196, 82, 24, 255), new Color32(246, 142, 42, 255), new Color32(255, 224, 122, 255), sobrescrever);
-        DesenharCristal24("Cristal_Inverno.png",
-            new Color32(92, 184, 228, 255), new Color32(172, 232, 255, 255), new Color32(248, 254, 255, 255), sobrescrever);
-        DesenharCristal24("Cristal_Vulcao.png",
-            new Color32(192, 38, 32, 255), new Color32(255, 108, 38, 255), new Color32(255, 226, 98, 255), sobrescrever);
+        DesenharCristal32("Cristal_Verao.png",
+            new Color32(146, 104, 62, 255), new Color32(198, 122, 22, 255),
+            new Color32(255, 196, 46, 255), new Color32(255, 236, 128, 255), sobrescrever);
+
+        DesenharCristal32("Cristal_Outono.png",
+            new Color32(114, 82, 62, 255), new Color32(184, 52, 28, 255),
+            new Color32(246, 132, 38, 255), new Color32(255, 214, 112, 255), sobrescrever);
+
+        DesenharCristal32("Cristal_Inverno.png",
+            new Color32(84, 118, 154, 255), new Color32(62, 168, 222, 255),
+            new Color32(158, 232, 255, 255), new Color32(248, 254, 255, 255), sobrescrever);
+
+        DesenharCristal32("Cristal_Vulcao.png",
+            new Color32(74, 66, 86, 255), new Color32(178, 34, 34, 255),
+            new Color32(255, 108, 32, 255), new Color32(255, 228, 102, 255), sobrescrever);
     }
 
-    private static void DesenharCristal24(string nome, Color32 esc, Color32 med, Color32 bri, bool sobrescrever)
+    private static void DesenharCristal32(string nome, Color32 rochaBase, Color32 esc, Color32 med, Color32 bri, bool sobrescrever)
     {
-        Texture2D tex = CriarTexturaLimpa(24, 24);
-        // Ponta central alta
-        for (int y = 4; y <= 20; y++)
+        Texture2D tex = CriarTexturaLimpa(32, 32);
+        Color32 branco = new Color32(255, 255, 255, 255);
+
+        // Base rochosa firme em y=2
+        FillEllipse(tex, 16, 5.2f, 10.5f, 3.2f, rochaBase);
+
+        // Ponta central prismática alta (y=5..28)
+        for (int y = 5; y <= 28; y++)
+        {
+            int hw = y > 21 ? Mathf.Max(1, (29 - y) / 2) : 4;
+            FillRect(tex, 16 - hw, y, hw, 1, bri);
+            FillRect(tex, 16, y, hw, 1, med);
+            SetPx(tex, 16 + hw - 1, y, esc);
+        }
+        // Ponta esquerda inclinada
+        for (int y = 5; y <= 19; y++)
         {
             int hw = y > 15 ? Mathf.Max(1, 20 - y) : 3;
-            FillRect(tex, 12 - hw, y, hw, 1, bri);
-            FillRect(tex, 12, y, hw, 1, med);
+            int cx = 9;
+            FillRect(tex, cx - hw, y, hw, 1, med);
+            FillRect(tex, cx, y, hw, 1, esc);
         }
-        // Ponta esquerda
-        for (int y = 4; y <= 14; y++)
+        // Ponta direita inclinada
+        for (int y = 5; y <= 21; y++)
         {
-            int hw = y > 11 ? Mathf.Max(1, 14 - y) : 2;
-            FillRect(tex, 7 - hw, y, hw, 1, med);
-            FillRect(tex, 7, y, hw, 1, esc);
+            int hw = y > 16 ? Mathf.Max(1, 21 - y) : 3;
+            int cx = 22;
+            FillRect(tex, cx - hw, y, hw, 1, med);
+            FillRect(tex, cx, y, hw, 1, esc);
         }
-        // Ponta direita
-        for (int y = 4; y <= 15; y++)
-        {
-            int hw = y > 12 ? Mathf.Max(1, 15 - y) : 2;
-            FillRect(tex, 17 - hw, y, hw, 1, med);
-            FillRect(tex, 17, y, hw, 1, esc);
-        }
+        // Brilho especular branco nítido
+        DrawLinePx(tex, 14, 14, 14, 22, branco);
+        SetPx(tex, 8, 14, branco);
+        SetPx(tex, 21, 15, branco);
+
         AplicarContorno(tex, ContornoEscuro);
         SalvarTextura($"{PastaPixelArt}/{nome}", tex, sobrescrever);
     }
 
+    private static void GerarIngredientesSazonais(bool sobrescrever)
+    {
+        // 1. Outono: No_Raiz.png (28x28) + Drop_Raiz.png (16x16)
+        {
+            Texture2D tex = CriarTexturaLimpa(28, 28);
+            Color32 terraD = new Color32(74, 46, 27, 255);
+            Color32 terraM = new Color32(110, 71, 43, 255);
+            Color32 raizD = new Color32(143, 82, 34, 255);
+            Color32 raizM = new Color32(217, 138, 46, 255);
+            Color32 raizH = new Color32(255, 210, 90, 255);
+            Color32 folM = new Color32(82, 184, 62, 255);
+            Color32 folH = new Color32(204, 244, 108, 255);
+
+            FillEllipse(tex, 14, 5.2f, 10.5f, 3.2f, terraD);
+            FillEllipse(tex, 14, 6.2f, 8.5f, 2.2f, terraM);
+            FillEllipse(tex, 14, 11.5f, 4.5f, 4.5f, raizM);
+            FillEllipse(tex, 13, 12.8f, 2.5f, 2.5f, raizH);
+            DrawLinePx(tex, 11, 10, 7, 5, raizD);
+            DrawLinePx(tex, 17, 10, 21, 5, raizD);
+            DrawLinePx(tex, 14, 15, 14, 23, folM); SetPx(tex, 14, 24, folH);
+            DrawLinePx(tex, 13, 15, 8, 21, folM); SetPx(tex, 8, 21, folH);
+            DrawLinePx(tex, 15, 15, 20, 21, folM); SetPx(tex, 20, 21, folH);
+
+            AplicarContorno(tex, ContornoEscuro);
+            SalvarTextura($"{PastaPixelArt}/No_Raiz.png", tex, sobrescrever);
+
+            var palDropRaiz = new Dictionary<char, Color32>
+            {
+                ['.'] = new Color32(0, 0, 0, 0), ['k'] = ContornoEscuro,
+                ['h'] = new Color32(228, 255, 146, 255), ['l'] = new Color32(152, 230, 82, 255),
+                ['g'] = new Color32(74, 182, 62, 255), ['y'] = raizH, ['a'] = raizM, ['b'] = raizD,
+            };
+            string[] dropRaiz = {
+                "......kk.kk.....",".....khhkhhk....",".....kllkggk....","......kgggk.....",
+                ".....kkyyykk....","....khyyyyayk...","....khyyyyyak...","...khyyayyyyabk.",
+                "...kyyabkyyyabk.","...kyabk.kyyabk.","...kbbk..kbbabk.","....kk...kbbk...",
+                ".........kbk....","..........k.....","................","................"
+            };
+            SalvarTexturaDeMapa(PastaPixelArt, "Drop_Raiz.png", dropRaiz, palDropRaiz, sobrescrever);
+        }
+
+        // 2. Verão: No_FlorSolar.png (28x28) + Drop_FlorSolar.png (16x16)
+        {
+            Texture2D tex = CriarTexturaLimpa(28, 28);
+            Color32 folD = new Color32(42, 136, 52, 255);
+            Color32 folL = new Color32(102, 206, 78, 255);
+            Color32 petD = new Color32(238, 146, 28, 255);
+            Color32 petM = new Color32(255, 212, 54, 255);
+            Color32 petH = new Color32(255, 246, 158, 255);
+            Color32 miolo = new Color32(182, 74, 24, 255);
+
+            // Folhas na base y=2 e caule firme
+            FillEllipse(tex, 9, 4.5f, 4.5f, 2.2f, folD);
+            FillEllipse(tex, 19, 4.5f, 4.5f, 2.2f, folL);
+            FillRect(tex, 13, 2, 2, 12, folD);
+            // Pétalas radiantes
+            FillEllipse(tex, 14, 17, 7.5f, 7.0f, petD);
+            FillEllipse(tex, 14, 17, 6.0f, 5.5f, petM);
+            FillEllipse(tex, 12, 19, 3.2f, 2.8f, petH);
+            FillEllipse(tex, 14, 17, 2.8f, 2.6f, miolo);
+            SetPx(tex, 13, 18, petH);
+
+            AplicarContorno(tex, ContornoEscuro);
+            SalvarTextura($"{PastaPixelArt}/No_FlorSolar.png", tex, sobrescrever);
+
+            var palFlor = new Dictionary<char, Color32>
+            {
+                ['.'] = new Color32(0, 0, 0, 0), ['k'] = ContornoEscuro,
+                ['h'] = petH, ['y'] = petM, ['o'] = petD, ['c'] = miolo, ['g'] = folD, ['l'] = folL,
+            };
+            string[] dropFlor = {
+                ".....kkkkkk.....","...kkhyyyyhkk...","..khyyyooyyyhk..",".khyyoooccooyhk.",
+                ".kyyooccccooyyk.",".kyyoochccooyyk.","..kyyoooccooyk..","...kkoyyyyokk...",
+                ".....kkggkk.....","...kkllggllkk...","..kllggggggllk..","...kkkkggkkkk...",
+                ".......kk.......","................","................","................"
+            };
+            SalvarTexturaDeMapa(PastaPixelArt, "Drop_FlorSolar.png", dropFlor, palFlor, sobrescrever);
+        }
+
+        // 3. Inverno: No_LotusGlacial.png (28x28) + Drop_LotusGlacial.png (16x16)
+        {
+            Texture2D tex = CriarTexturaLimpa(28, 28);
+            Color32 nvB = new Color32(182, 218, 248, 255);
+            Color32 petD = new Color32(54, 152, 224, 255);
+            Color32 petM = new Color32(142, 224, 255, 255);
+            Color32 petH = new Color32(240, 252, 255, 255);
+
+            FillEllipse(tex, 14, 4.8f, 10f, 3.0f, nvB);
+            FillEllipse(tex, 8, 11, 4.5f, 3.8f, petD);
+            FillEllipse(tex, 20, 11, 4.5f, 3.8f, petD);
+            FillEllipse(tex, 14, 14, 5.5f, 6.2f, petM);
+            FillEllipse(tex, 14, 15, 3.0f, 4.2f, petH);
+
+            AplicarContorno(tex, ContornoEscuro);
+            SalvarTextura($"{PastaPixelArt}/No_LotusGlacial.png", tex, sobrescrever);
+
+            var palLotus = new Dictionary<char, Color32>
+            {
+                ['.'] = new Color32(0, 0, 0, 0), ['k'] = ContornoEscuro,
+                ['h'] = petH, ['m'] = petM, ['d'] = petD,
+            };
+            string[] dropLotus = {
+                "......kkkk......",".....khhhhk.....","....khhmmhhk....",".kkkkhmmhhmkkkk.",
+                "kddmhmmmmmmhmddk","kddmmhhhhhhmmddk",".kdddmmmmmmdddk.","..kddddmmddddk..",
+                "...kkkkkkkkkk...","................","................","................",
+                "................","................","................","................"
+            };
+            SalvarTexturaDeMapa(PastaPixelArt, "Drop_LotusGlacial.png", dropLotus, palLotus, sobrescrever);
+        }
+
+        // 4. Vulcânica: No_Enxofre.png (28x28) + Drop_Enxofre.png (16x16)
+        {
+            Texture2D tex = CriarTexturaLimpa(28, 28);
+            Color32 basD = new Color32(72, 64, 84, 255);
+            Color32 enxD = new Color32(204, 152, 22, 255);
+            Color32 enxM = new Color32(248, 218, 46, 255);
+            Color32 enxH = new Color32(255, 252, 168, 255);
+            Color32 fum = new Color32(255, 198, 92, 220);
+
+            FillEllipse(tex, 14, 5.0f, 10.5f, 3.2f, basD);
+            // Aglomerado cristalino amarelo-enxofre
+            FillRect(tex, 9, 6, 4, 8, enxD);
+            FillRect(tex, 12, 6, 5, 13, enxM);
+            FillRect(tex, 13, 12, 2, 6, enxH);
+            FillRect(tex, 16, 6, 4, 9, enxD);
+            SetPx(tex, 17, 13, enxM);
+            // Fumaça leve
+            SetPx(tex, 13, 22, fum); SetPx(tex, 15, 24, enxH);
+
+            AplicarContorno(tex, ContornoEscuro);
+            SalvarTextura($"{PastaPixelArt}/No_Enxofre.png", tex, sobrescrever);
+
+            var palEnx = new Dictionary<char, Color32>
+            {
+                ['.'] = new Color32(0, 0, 0, 0), ['k'] = ContornoEscuro,
+                ['h'] = enxH, ['y'] = enxM, ['d'] = enxD,
+            };
+            string[] dropEnx = {
+                "......kkkk......",".....khhhhk.....","....khyyyyhk....","..kkhyyyyyyhkk..",
+                ".khyyyyddyyyyhk.",".kyyyddddddyyyk.",".kddyyyyyyyyddk.","..kddddddddddk..",
+                "...kkkkkkkkkk...","................","................","................",
+                "................","................","................","................"
+            };
+            SalvarTexturaDeMapa(PastaPixelArt, "Drop_Enxofre.png", dropEnx, palEnx, sobrescrever);
+        }
+    }
+
+    private static void GerarPontesNaturais(bool sobrescrever)
+    {
+        // Madeira H (tábuas verticais, corrimão topo/baixo) e V (tábuas horizontais, corrimão esq/dir)
+        var palMad = new Dictionary<char, Color32>
+        {
+            ['.'] = new Color32(0, 0, 0, 0), ['k'] = ContornoEscuro,
+            ['h'] = new Color32(204, 152, 88, 255), ['m'] = new Color32(166, 114, 58, 255), ['d'] = new Color32(118, 74, 34, 255),
+        };
+        string[] madH = {
+            "kkkkkkkkkkkkkkkk","hhhhhhhhhhhhhhhh","mmmmmmmmmmmmmmmm","dddddddddddddddd",
+            "mhmdmhmdmhmdmhmd","mmmdmmmdmmmdmmmd","mhmdmhmdmhmdmhmd","mmmdmmmdmmmdmmmd",
+            "mhmdmhmdmhmdmhmd","mmmdmmmdmmmdmmmd","mhmdmhmdmhmdmhmd","mmmmmmmmmmmmmmmm",
+            "dddddddddddddddd","hhhhhhhhhhhhhhhh","mmmmmmmmmmmmmmmm","kkkkkkkkkkkkkkkk"
+        };
+        string[] madV = {
+            "khmmdmmmmmmddmhk","khmmdmmmmmmddmhk","khmmdhhhhhhddmhk","khmmdmmmmmmddmhk",
+            "khmmddddddddmhhk","khmmdmmmmmmddmhk","khmmdhhhhhhddmhk","khmmdmmmmmmddmhk",
+            "khmmddddddddmhhk","khmmdmmmmmmddmhk","khmmdhhhhhhddmhk","khmmdmmmmmmddmhk",
+            "khmmddddddddmhhk","khmmdmmmmmmddmhk","khmmdhhhhhhddmhk","khmmdmmmmmmddmhk"
+        };
+        SalvarTexturaDeMapa(PastaPixelArt, "Tile_PonteMadeira_H.png", madH, palMad, sobrescrever);
+        SalvarTexturaDeMapa(PastaPixelArt, "Tile_PonteMadeira_V.png", madV, palMad, sobrescrever);
+
+        // Pedra H e V
+        var palPed = new Dictionary<char, Color32>
+        {
+            ['.'] = new Color32(0, 0, 0, 0), ['k'] = ContornoEscuro,
+            ['h'] = new Color32(198, 192, 212, 255), ['m'] = new Color32(154, 146, 168, 255), ['d'] = new Color32(102, 94, 116, 255),
+        };
+        string[] pedV = {
+            "khmmdmmmmmmddmhk","khmmdhhhhhhddmhk","khmmdmmmmmmddmhk","khmmddddddddmhhk",
+            "khmmdmmkmmdmmdhk","khmmdhhkhhdmmdhk","khmmdmmkmmddddhk","khmmdmmkmmmmddhk",
+            "khmmddddddddmhhk","khmmdmmmmmmddmhk","khmmdhhhhhhddmhk","khmmdmmkmmmmddhk",
+            "khmmdmmkmmddddhk","khmmdhhkhhdmmdhk","khmmdmmmmmmddmhk","khmmddddddddmhhk"
+        };
+        SalvarTexturaDeMapa(PastaPixelArt, "Tile_PontePedra_H.png", madH, palPed, sobrescrever);
+        SalvarTexturaDeMapa(PastaPixelArt, "Tile_PontePedra_V.png", pedV, palPed, sobrescrever);
+
+        // Pontas de ponte quebrada (Esq, Dir, Cima, Baixo) com água visível onde quebrou
+        string[] pontaEsq = {
+            "kkkkkkkk........","hhhhhhhhkkk.....","mmmmmmmm........","ddddddddkkk.....",
+            "mhmdmhmdmhmd....","mmmdmmmdmm......","mhmdmhmdmhmdk...","mmmdmmmdmm......",
+            "mhmdmhmdmhmd....","mmmdmmmdmmm.....","mhmdmhmdm.......","mmmmmmmmkkk.....",
+            "dddddddd........","hhhhhhhhkk......","mmmmmmmm........","kkkkkkkk........"
+        };
+        string[] pontaDir = {
+            "........kkkkkkkk",".....kkkhhhhhhhh","........mmmmmmmm",".....kkkdddddddd",
+            "....mhmdmhmdmhmd","......mmmdmmmdmm","...kmhmdmhmdmhmd","......mmmdmmmdmm",
+            "....mhmdmhmdmhmd",".....mmmmdmmmdmm",".......mdmhmdmhm",".....kkkmmmmmmmm",
+            "........dddddddd","......kkhhhhhhhh","........mmmmmmmm","........kkkkkkkk"
+        };
+        string[] pontaCima = {
+            "khmmdmmmmmmddmhk","khmmdhhhhhhddmhk","khmmdmmmmmmddmhk","khmmddddddddmhhk",
+            "khmmdmmmmmmddmhk","khmmdhhhhhhddmhk","khmm.mmmm..ddmhk","khmm..mm...ddmhk",
+            "kh....m.....dmhk","k............mhk","................","................",
+            "................","................","................","................"
+        };
+        string[] pontaBaixo = {
+            "................","................","................","................",
+            "................","k............mhk","kh....m.....dmhk","khmm..mm...ddmhk",
+            "khmm.mmmm..ddmhk","khmmdhhhhhhddmhk","khmmdmmmmmmddmhk","khmmddddddddmhhk",
+            "khmmdmmmmmmddmhk","khmmdhhhhhhddmhk","khmmdmmmmmmddmhk","khmmddddddddmhhk"
+        };
+        SalvarTexturaDeMapa(PastaPixelArt, "PonteQuebrada_PontaEsq.png", pontaEsq, palMad, sobrescrever);
+        SalvarTexturaDeMapa(PastaPixelArt, "PonteQuebrada_PontaDir.png", pontaDir, palMad, sobrescrever);
+        SalvarTexturaDeMapa(PastaPixelArt, "PonteQuebrada_PontaCima.png", pontaCima, palMad, sobrescrever);
+        SalvarTexturaDeMapa(PastaPixelArt, "PonteQuebrada_PontaBaixo.png", pontaBaixo, palMad, sobrescrever);
+    }
+
     private static void GerarDecoracoesSazonais(bool sobrescrever)
     {
-        // Decor_Concha.png
         var palConcha = new Dictionary<char, Color32>
         {
             ['.'] = new Color32(0, 0, 0, 0), ['k'] = ContornoEscuro,
@@ -339,7 +680,6 @@ public static partial class GeradorSpritesPixelArt
         };
         SalvarTexturaDeMapa(PastaPixelArt, "Decor_Concha.png", concha, palConcha, sobrescrever);
 
-        // Decor_Lapide.png
         var palLapide = new Dictionary<char, Color32>
         {
             ['.'] = new Color32(0, 0, 0, 0), ['k'] = ContornoEscuro,
@@ -353,7 +693,6 @@ public static partial class GeradorSpritesPixelArt
         };
         SalvarTexturaDeMapa(PastaPixelArt, "Decor_Lapide.png", lapide, palLapide, sobrescrever);
 
-        // Decor_Abobora.png
         var palAbob = new Dictionary<char, Color32>
         {
             ['.'] = new Color32(0, 0, 0, 0), ['k'] = ContornoEscuro,
@@ -368,7 +707,6 @@ public static partial class GeradorSpritesPixelArt
         };
         SalvarTexturaDeMapa(PastaPixelArt, "Decor_Abobora.png", abobora, palAbob, sobrescrever);
 
-        // Decor_Estalagmite.png
         var palEst = new Dictionary<char, Color32>
         {
             ['.'] = new Color32(0, 0, 0, 0), ['k'] = ContornoEscuro,
@@ -382,7 +720,6 @@ public static partial class GeradorSpritesPixelArt
         };
         SalvarTexturaDeMapa(PastaPixelArt, "Decor_Estalagmite.png", estalag, palEst, sobrescrever);
 
-        // Decor_Cranio.png
         var palCranio = new Dictionary<char, Color32>
         {
             ['.'] = new Color32(0, 0, 0, 0), ['k'] = ContornoEscuro,
@@ -399,7 +736,6 @@ public static partial class GeradorSpritesPixelArt
 
     private static void GerarExtrasMecanicas(bool sobrescrever)
     {
-        // Tile_PonteQuebrada.png (16x16)
         var palPonteQ = new Dictionary<char, Color32>
         {
             ['.'] = new Color32(0, 0, 0, 0), ['k'] = ContornoEscuro,
@@ -413,7 +749,6 @@ public static partial class GeradorSpritesPixelArt
         };
         SalvarTexturaDeMapa(PastaPixelArt, "Tile_PonteQuebrada.png", ponteQ, palPonteQ, sobrescrever);
 
-        // Tile_GeloEscorregadio.png (16x16)
         var palGelo = new Dictionary<char, Color32>
         {
             ['a'] = new Color32(142, 212, 248, 255), ['m'] = new Color32(178, 232, 255, 255), ['h'] = new Color32(236, 252, 255, 255),
@@ -426,7 +761,6 @@ public static partial class GeradorSpritesPixelArt
         };
         SalvarTexturaDeMapa(PastaPixelArt, "Tile_GeloEscorregadio.png", geloEsc, palGelo, sobrescrever);
 
-        // Geiser_Inativo, Geiser_Aviso, Geiser_Erupcao (24x24)
         DesenharGeiser("Geiser_Inativo.png", false, false, sobrescrever);
         DesenharGeiser("Geiser_Aviso.png", true, false, sobrescrever);
         DesenharGeiser("Geiser_Erupcao.png", true, true, sobrescrever);
@@ -460,7 +794,6 @@ public static partial class GeradorSpritesPixelArt
 
     private static void GerarProjeteis(bool sobrescrever)
     {
-        // Projetil_Osso.png (12x12)
         var palOsso = new Dictionary<char, Color32>
         {
             ['.'] = new Color32(0, 0, 0, 0), ['k'] = ContornoEscuro,
@@ -473,7 +806,6 @@ public static partial class GeradorSpritesPixelArt
         };
         SalvarTexturaDeMapa(PastaPixelArt, "Projetil_Osso.png", osso, palOsso, sobrescrever);
 
-        // Projetil_BolaFogo.png (12x12)
         var palFogo = new Dictionary<char, Color32>
         {
             ['.'] = new Color32(0, 0, 0, 0), ['k'] = ContornoEscuro,
@@ -485,136 +817,5 @@ public static partial class GeradorSpritesPixelArt
             ".krrooooork.","..kkrrrrkk..","....kkkk....","............"
         };
         SalvarTexturaDeMapa(PastaPixelArt, "Projetil_BolaFogo.png", fogo, palFogo, sobrescrever);
-    }
-
-    private static void GerarQuatroInimigosSazonais(bool sobrescrever)
-    {
-        // 1. Inimigo_Escorpiao.png (32x32)
-        {
-            Texture2D tex = CriarTexturaLimpa(32, 32);
-            Color32 corpD = new Color32(198, 72, 28, 255);
-            Color32 corpM = new Color32(242, 138, 38, 255);
-            Color32 corpH = new Color32(255, 206, 78, 255);
-            Color32 olho = new Color32(255, 248, 178, 255);
-
-            // Corpo e pernas
-            FillEllipse(tex, 15, 11, 6, 4.5f, corpD);
-            FillEllipse(tex, 15, 12, 5, 3.5f, corpM);
-            FillEllipse(tex, 14, 13, 3, 1.8f, corpH);
-            for (int i = -1; i <= 1; i++)
-            {
-                DrawLinePx(tex, 15 + i * 3, 8, 15 + i * 4, 5, corpD);
-                DrawLinePx(tex, 15 + i * 3, 15, 15 + i * 4, 17, corpD);
-            }
-            // Pinças grandes na frente (esquerda/direita para leitura top-down)
-            DrawLinePx(tex, 10, 13, 6, 17, corpM);
-            FillEllipse(tex, 6, 18, 2.5f, 2f, corpH);
-            DrawLinePx(tex, 20, 13, 24, 17, corpM);
-            FillEllipse(tex, 24, 18, 2.5f, 2f, corpH);
-            // Cauda curvada + ferrão brilhante no topo
-            FillEllipse(tex, 16, 17, 2, 2, corpM);
-            FillEllipse(tex, 17, 21, 2, 2, corpD);
-            FillEllipse(tex, 16, 25, 2, 2, corpM);
-            SetPx(tex, 14, 26, corpH); SetPx(tex, 13, 26, olho);
-            // Olhos
-            FillRect(tex, 12, 11, 2, 2, olho);
-            FillRect(tex, 17, 11, 2, 2, olho);
-
-            AplicarContorno(tex, ContornoEscuro);
-            SalvarTextura($"{PastaPixelArt}/Inimigo_Escorpiao.png", tex, sobrescrever);
-        }
-
-        // 2. Inimigo_Esqueleto.png (32x32)
-        {
-            Texture2D tex = CriarTexturaLimpa(32, 32);
-            Color32 capaD = new Color32(58, 48, 76, 255);
-            Color32 capaM = new Color32(84, 72, 108, 255);
-            Color32 osso = new Color32(246, 240, 224, 255);
-            Color32 ossoS = new Color32(198, 188, 172, 255);
-            Color32 olho = new Color32(255, 86, 62, 255);
-
-            // Capa/manto e botas
-            FillRect(tex, 11, 4, 3, 4, capaD);
-            FillRect(tex, 18, 4, 3, 4, capaD);
-            FillEllipse(tex, 16, 12, 5.5f, 6f, capaD);
-            FillEllipse(tex, 16, 13, 4f, 4.5f, capaM);
-            // Costelas
-            FillRect(tex, 14, 10, 4, 5, ossoS);
-            FillRect(tex, 15, 11, 2, 3, osso);
-            // Crânio
-            FillEllipse(tex, 16, 21, 5f, 4.5f, osso);
-            FillRect(tex, 13, 19, 2, 2, ContornoEscuro);
-            FillRect(tex, 17, 19, 2, 2, ContornoEscuro);
-            SetPx(tex, 14, 20, olho); SetPx(tex, 18, 20, olho);
-            FillRect(tex, 14, 17, 4, 1, ossoS);
-            // Arco de osso lateral
-            DrawLinePx(tex, 23, 8, 25, 14, osso);
-            DrawLinePx(tex, 25, 14, 23, 20, osso);
-            DrawLinePx(tex, 22, 9, 22, 19, ossoS);
-
-            AplicarContorno(tex, ContornoEscuro);
-            SalvarTextura($"{PastaPixelArt}/Inimigo_Esqueleto.png", tex, sobrescrever);
-        }
-
-        // 3. Inimigo_Espectro.png (32x32)
-        {
-            Texture2D tex = CriarTexturaLimpa(32, 32);
-            Color32 geloD = new Color32(62, 168, 218, 235);
-            Color32 geloM = new Color32(126, 224, 252, 235);
-            Color32 geloH = new Color32(228, 252, 255, 245);
-            Color32 olho = new Color32(255, 255, 255, 255);
-
-            // Corpo fantasmagórico flutuante com cauda ondulada
-            FillEllipse(tex, 16, 18, 6.5f, 7f, geloD);
-            FillEllipse(tex, 16, 19, 5f, 5.5f, geloM);
-            FillEllipse(tex, 15, 21, 3f, 3f, geloH);
-            FillRect(tex, 10, 9, 3, 5, geloD);
-            FillRect(tex, 15, 7, 3, 6, geloM);
-            FillRect(tex, 19, 9, 3, 5, geloD);
-            // Braços etéreos
-            DrawLinePx(tex, 10, 17, 6, 14, geloM);
-            DrawLinePx(tex, 22, 17, 26, 14, geloM);
-            // Olhos brilhantes
-            FillRect(tex, 13, 18, 2, 3, olho);
-            FillRect(tex, 17, 18, 2, 3, olho);
-
-            AplicarContorno(tex, new Color32(28, 68, 108, 255));
-            SalvarTextura($"{PastaPixelArt}/Inimigo_Espectro.png", tex, sobrescrever);
-        }
-
-        // 4. Inimigo_GolemMagma.png (32x32)
-        {
-            Texture2D tex = CriarTexturaLimpa(32, 32);
-            Color32 rochaD = new Color32(72, 66, 82, 255);
-            Color32 rochaM = new Color32(108, 100, 122, 255);
-            Color32 rochaH = new Color32(142, 134, 158, 255);
-            Color32 lava = new Color32(255, 112, 28, 255);
-            Color32 brasa = new Color32(255, 226, 84, 255);
-
-            // Tronco largo e braços pesados
-            FillEllipse(tex, 16, 15, 9.5f, 9.5f, rochaD);
-            FillEllipse(tex, 16, 16, 8f, 8f, rochaM);
-            FillEllipse(tex, 15, 19, 5f, 4f, rochaH);
-            // Punhos robustos
-            FillEllipse(tex, 6, 12, 3.5f, 4f, rochaD);
-            FillEllipse(tex, 6, 13, 2.5f, 3f, rochaM);
-            FillEllipse(tex, 26, 12, 3.5f, 4f, rochaD);
-            FillEllipse(tex, 26, 13, 2.5f, 3f, rochaM);
-            // Pernas atarracadas
-            FillRect(tex, 10, 3, 4, 5, rochaD);
-            FillRect(tex, 18, 3, 4, 5, rochaD);
-            // Rachaduras de lava brilhante
-            DrawLinePx(tex, 11, 14, 15, 12, lava);
-            DrawLinePx(tex, 15, 12, 18, 15, lava);
-            DrawLinePx(tex, 18, 15, 22, 13, lava);
-            DrawLinePx(tex, 15, 12, 16, 8, brasa);
-            SetPx(tex, 6, 12, lava); SetPx(tex, 26, 12, lava);
-            // Olhos de brasa
-            FillRect(tex, 12, 19, 3, 2, lava); SetPx(tex, 13, 20, brasa);
-            FillRect(tex, 17, 19, 3, 2, lava); SetPx(tex, 18, 20, brasa);
-
-            AplicarContorno(tex, ContornoEscuro);
-            SalvarTextura($"{PastaPixelArt}/Inimigo_GolemMagma.png", tex, sobrescrever);
-        }
     }
 }

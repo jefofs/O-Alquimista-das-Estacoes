@@ -24,6 +24,16 @@ public class IngredienteColetavel : MonoBehaviour
 
     private void Start()
     {
+        if (_tipo == TipoIngrediente.Raiz)
+        {
+            SpriteRenderer sr = GetComponent<SpriteRenderer>();
+            if (sr != null)
+            {
+                Sprite iconeSazonal = TemaEstacao.ObterIconeSazonal(sr.sprite);
+                if (iconeSazonal != null) sr.sprite = iconeSazonal;
+            }
+        }
+
         _posicaoInicioSalto = transform.position;
         Vector2 deslocamento = Random.insideUnitCircle.normalized * Random.Range(0.28f, 0.55f);
         _posicaoBase = _posicaoInicioSalto + new Vector3(deslocamento.x, deslocamento.y, 0f);
@@ -105,10 +115,9 @@ public class IngredienteColetavel : MonoBehaviour
             _coletado = true;
             inventario.Adicionar(_tipo, _valor);
 
-            Color corFeedback = ObterCorFeedback(_tipo);
-            string nomeItem = ObterNomeFeedback(_tipo);
+            Color corFeedback = TemaEstacao.ObterCorIngrediente(_tipo);
             EfeitosVisuais2D.CriarBurstParticulas(transform.position, corFeedback, 7, 2.0f);
-            EfeitosVisuais2D.CriarTextoFlutuante(transform.position, $"+{_valor} {nomeItem}", corFeedback);
+            EfeitosVisuais2D.CriarTextoIngredienteFlutuante(transform.position, _tipo, _valor);
 
             Destroy(gameObject);
         }

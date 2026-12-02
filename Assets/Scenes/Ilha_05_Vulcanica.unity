@@ -4447,6 +4447,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: Recurso_Arvore_2
       objectReference: {fileID: 0}
+    - target: {fileID: 8602569404573971979, guid: 29b18f150b4c2374a9275f30acd180a4, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 8602569404573971979, guid: 29b18f150b4c2374a9275f30acd180a4, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.56
+      objectReference: {fileID: 0}
+    - target: {fileID: 8602569404573971979, guid: 29b18f150b4c2374a9275f30acd180a4, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.62666667
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4835,6 +4847,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1798885515581288294, guid: 843cb09c136061142add509554a43a1b, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 1798885515581288294, guid: 843cb09c136061142add509554a43a1b, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.56
+      objectReference: {fileID: 0}
+    - target: {fileID: 1798885515581288294, guid: 843cb09c136061142add509554a43a1b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.62666667
+      objectReference: {fileID: 0}
     - target: {fileID: 5282929395169248604, guid: 843cb09c136061142add509554a43a1b, type: 3}
       propertyPath: m_Name
       value: Recurso_VeioCristal_4
@@ -5094,6 +5118,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: Recurso_Arvore_1
       objectReference: {fileID: 0}
+    - target: {fileID: 8602569404573971979, guid: 29b18f150b4c2374a9275f30acd180a4, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 8602569404573971979, guid: 29b18f150b4c2374a9275f30acd180a4, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.56
+      objectReference: {fileID: 0}
+    - target: {fileID: 8602569404573971979, guid: 29b18f150b4c2374a9275f30acd180a4, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.62666667
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5203,6 +5239,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 83527500}
     m_Modifications:
+    - target: {fileID: 1463439594896196380, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 1463439594896196380, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.56
+      objectReference: {fileID: 0}
+    - target: {fileID: 1463439594896196380, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.62666667
+      objectReference: {fileID: 0}
     - target: {fileID: 2065964057069992428, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -5433,6 +5481,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 83527500}
     m_Modifications:
+    - target: {fileID: 1463439594896196380, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 1463439594896196380, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.56
+      objectReference: {fileID: 0}
+    - target: {fileID: 1463439594896196380, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.62666667
+      objectReference: {fileID: 0}
     - target: {fileID: 2065964057069992428, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -5733,6 +5793,18 @@ PrefabInstance:
     - target: {fileID: 1653006907267954385, guid: 843cb09c136061142add509554a43a1b, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1798885515581288294, guid: 843cb09c136061142add509554a43a1b, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 1798885515581288294, guid: 843cb09c136061142add509554a43a1b, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.56
+      objectReference: {fileID: 0}
+    - target: {fileID: 1798885515581288294, guid: 843cb09c136061142add509554a43a1b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.62666667
       objectReference: {fileID: 0}
     - target: {fileID: 5282929395169248604, guid: 843cb09c136061142add509554a43a1b, type: 3}
       propertyPath: m_Name
@@ -6039,6 +6111,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 83527500}
     m_Modifications:
+    - target: {fileID: 1463439594896196380, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 1463439594896196380, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.56
+      objectReference: {fileID: 0}
+    - target: {fileID: 1463439594896196380, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.62666667
+      objectReference: {fileID: 0}
     - target: {fileID: 2065964057069992428, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -6230,6 +6314,18 @@ PrefabInstance:
     - target: {fileID: 1653006907267954385, guid: 843cb09c136061142add509554a43a1b, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1798885515581288294, guid: 843cb09c136061142add509554a43a1b, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 1798885515581288294, guid: 843cb09c136061142add509554a43a1b, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.56
+      objectReference: {fileID: 0}
+    - target: {fileID: 1798885515581288294, guid: 843cb09c136061142add509554a43a1b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.62666667
       objectReference: {fileID: 0}
     - target: {fileID: 5282929395169248604, guid: 843cb09c136061142add509554a43a1b, type: 3}
       propertyPath: m_Name
@@ -7250,6 +7346,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: Recurso_Arvore_3
       objectReference: {fileID: 0}
+    - target: {fileID: 8602569404573971979, guid: 29b18f150b4c2374a9275f30acd180a4, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 8602569404573971979, guid: 29b18f150b4c2374a9275f30acd180a4, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.56
+      objectReference: {fileID: 0}
+    - target: {fileID: 8602569404573971979, guid: 29b18f150b4c2374a9275f30acd180a4, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.62666667
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7401,6 +7509,18 @@ PrefabInstance:
     - target: {fileID: 1653006907267954385, guid: 843cb09c136061142add509554a43a1b, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1798885515581288294, guid: 843cb09c136061142add509554a43a1b, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 1798885515581288294, guid: 843cb09c136061142add509554a43a1b, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.56
+      objectReference: {fileID: 0}
+    - target: {fileID: 1798885515581288294, guid: 843cb09c136061142add509554a43a1b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.62666667
       objectReference: {fileID: 0}
     - target: {fileID: 5282929395169248604, guid: 843cb09c136061142add509554a43a1b, type: 3}
       propertyPath: m_Name
@@ -22045,6 +22165,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1798885515581288294, guid: 843cb09c136061142add509554a43a1b, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 1798885515581288294, guid: 843cb09c136061142add509554a43a1b, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.56
+      objectReference: {fileID: 0}
+    - target: {fileID: 1798885515581288294, guid: 843cb09c136061142add509554a43a1b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.62666667
+      objectReference: {fileID: 0}
     - target: {fileID: 5282929395169248604, guid: 843cb09c136061142add509554a43a1b, type: 3}
       propertyPath: m_Name
       value: Recurso_VeioCristal_2
@@ -22075,6 +22207,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 83527500}
     m_Modifications:
+    - target: {fileID: 1463439594896196380, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 1463439594896196380, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.56
+      objectReference: {fileID: 0}
+    - target: {fileID: 1463439594896196380, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.62666667
+      objectReference: {fileID: 0}
     - target: {fileID: 2065964057069992428, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -22606,6 +22750,18 @@ PrefabInstance:
     - target: {fileID: 6872477061763568318, guid: 29b18f150b4c2374a9275f30acd180a4, type: 3}
       propertyPath: m_Name
       value: Recurso_Arvore_5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8602569404573971979, guid: 29b18f150b4c2374a9275f30acd180a4, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 8602569404573971979, guid: 29b18f150b4c2374a9275f30acd180a4, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.56
+      objectReference: {fileID: 0}
+    - target: {fileID: 8602569404573971979, guid: 29b18f150b4c2374a9275f30acd180a4, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.62666667
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -68236,6 +68392,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 83527500}
     m_Modifications:
+    - target: {fileID: 1463439594896196380, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 1463439594896196380, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.56
+      objectReference: {fileID: 0}
+    - target: {fileID: 1463439594896196380, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.62666667
+      objectReference: {fileID: 0}
     - target: {fileID: 2065964057069992428, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -69105,6 +69273,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1798885515581288294, guid: 843cb09c136061142add509554a43a1b, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 1798885515581288294, guid: 843cb09c136061142add509554a43a1b, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.56
+      objectReference: {fileID: 0}
+    - target: {fileID: 1798885515581288294, guid: 843cb09c136061142add509554a43a1b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.62666667
+      objectReference: {fileID: 0}
     - target: {fileID: 5282929395169248604, guid: 843cb09c136061142add509554a43a1b, type: 3}
       propertyPath: m_Name
       value: Recurso_VeioCristal_3
@@ -69135,6 +69315,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 83527500}
     m_Modifications:
+    - target: {fileID: 1463439594896196380, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 1463439594896196380, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.56
+      objectReference: {fileID: 0}
+    - target: {fileID: 1463439594896196380, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.62666667
+      objectReference: {fileID: 0}
     - target: {fileID: 2065964057069992428, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -69272,6 +69464,18 @@ PrefabInstance:
     - target: {fileID: 6872477061763568318, guid: 29b18f150b4c2374a9275f30acd180a4, type: 3}
       propertyPath: m_Name
       value: Recurso_Arvore_4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8602569404573971979, guid: 29b18f150b4c2374a9275f30acd180a4, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 8602569404573971979, guid: 29b18f150b4c2374a9275f30acd180a4, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.56
+      objectReference: {fileID: 0}
+    - target: {fileID: 8602569404573971979, guid: 29b18f150b4c2374a9275f30acd180a4, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.62666667
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -69609,9 +69813,11 @@ MonoBehaviour:
   _spriteArvore: {fileID: 21300000, guid: 41ee4e02eaa7ca946986cca0be21ab60, type: 3}
   _spriteRocha: {fileID: 21300000, guid: 191737d86718a564f925ebbc32df1fae, type: 3}
   _spriteCristal: {fileID: 21300000, guid: 7f3d21774ff9b4847b2ad6284cbf4f1a, type: 3}
+  _spriteRaizSazonal: {fileID: 0}
   _escalaArvore: 1.6
   _escalaRocha: 1.45
   _escalaCristal: 1.4
+  _escalaRaizSazonal: 0
   _tilemapChao: {fileID: 259890048}
   _centroSeguro: {x: -1, y: 0.8}
   _raioCentroSeguro: 4.8
@@ -69897,6 +70103,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: Recurso_Arvore_6
       objectReference: {fileID: 0}
+    - target: {fileID: 8602569404573971979, guid: 29b18f150b4c2374a9275f30acd180a4, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 8602569404573971979, guid: 29b18f150b4c2374a9275f30acd180a4, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.56
+      objectReference: {fileID: 0}
+    - target: {fileID: 8602569404573971979, guid: 29b18f150b4c2374a9275f30acd180a4, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.62666667
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -70054,6 +70272,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1798885515581288294, guid: 843cb09c136061142add509554a43a1b, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 1798885515581288294, guid: 843cb09c136061142add509554a43a1b, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.56
+      objectReference: {fileID: 0}
+    - target: {fileID: 1798885515581288294, guid: 843cb09c136061142add509554a43a1b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.62666667
+      objectReference: {fileID: 0}
     - target: {fileID: 5282929395169248604, guid: 843cb09c136061142add509554a43a1b, type: 3}
       propertyPath: m_Name
       value: Recurso_VeioCristal_1
@@ -70084,6 +70314,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 83527500}
     m_Modifications:
+    - target: {fileID: 1463439594896196380, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 1463439594896196380, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.56
+      objectReference: {fileID: 0}
+    - target: {fileID: 1463439594896196380, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.62666667
+      objectReference: {fileID: 0}
     - target: {fileID: 2065964057069992428, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
       propertyPath: m_Sprite
       value: 

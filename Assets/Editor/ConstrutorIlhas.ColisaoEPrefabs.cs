@@ -184,7 +184,7 @@ public static partial class ConstrutorIlhas
         CriarOuAtualizarPrefabInimigo(
             "Assets/Prefabs/Inimigo_EscorpiaoSolar.prefab",
             "Inimigo_EscorpiaoSolar",
-            $"{PastaPixelArt}/Inimigo_Escorpiao.png",
+            $"{PastaPixelArt}/Escorpiao_0.png",
             1.15f,
             ComportamentoInimigo.InvestidaDash,
             4, 2.4f, 1, 6.5f,
@@ -193,11 +193,11 @@ public static partial class ConstrutorIlhas
             dropEssencia, 1
         );
 
-        // 2. Esqueleto Arqueiro (Outono / Vulcão — ArqueiroProjetil)
+        // 2. Esqueleto Arqueiro (Outono — ArqueiroProjetil)
         CriarOuAtualizarPrefabInimigo(
             "Assets/Prefabs/Inimigo_EsqueletoArqueiro.prefab",
             "Inimigo_EsqueletoArqueiro",
-            $"{PastaPixelArt}/Inimigo_Esqueleto.png",
+            $"{PastaPixelArt}/Esqueleto_Outono_0.png",
             1.15f,
             ComportamentoInimigo.ArqueiroProjetil,
             4, 2.0f, 1, 7.5f,
@@ -206,11 +206,24 @@ public static partial class ConstrutorIlhas
             dropEssencia, 1
         );
 
-        // 3. Espectro de Gelo (Inverno — EspectroGelo)
+        // 3. Esqueleto de Fogo (Vulcão — ArqueiroProjetil com Bola de Fogo)
+        CriarOuAtualizarPrefabInimigo(
+            "Assets/Prefabs/Inimigo_EsqueletoFogo.prefab",
+            "Inimigo_EsqueletoFogo",
+            $"{PastaPixelArt}/Esqueleto_Fogo_0.png",
+            1.15f,
+            ComportamentoInimigo.ArqueiroProjetil,
+            5, 2.15f, 2, 7.8f,
+            projFogo, 5.8f, 2.1f, 9.5f, 0.35f, 0.35f,
+            0.6f, 2.5f, 6,
+            dropEssencia, 1
+        );
+
+        // 4. Espectro de Gelo (Inverno — EspectroGelo)
         CriarOuAtualizarPrefabInimigo(
             "Assets/Prefabs/Inimigo_EspectroGelo.prefab",
             "Inimigo_EspectroGelo",
-            $"{PastaPixelArt}/Inimigo_Espectro.png",
+            $"{PastaPixelArt}/Espectro_0.png",
             1.15f,
             ComportamentoInimigo.EspectroGelo,
             4, 2.45f, 1, 6.8f,
@@ -219,11 +232,11 @@ public static partial class ConstrutorIlhas
             dropEssencia, 1
         );
 
-        // 4. Golem de Magma Chefe (Ilha 5 — ChefeMagma)
+        // 5. Golem de Magma Chefe (Ilha 5 — ChefeMagma)
         CriarOuAtualizarPrefabInimigo(
             "Assets/Prefabs/Inimigo_GolemMagma_Chefe.prefab",
             "Inimigo_GolemMagma_Chefe",
-            $"{PastaPixelArt}/Inimigo_GolemMagma.png",
+            $"{PastaPixelArt}/GolemMagma_0.png",
             1.6f,
             ComportamentoInimigo.ChefeMagma,
             15, 1.65f, 2, 8.5f,
@@ -446,15 +459,246 @@ public static partial class ConstrutorIlhas
         AnimacaoProcedural2D anim = root.GetComponent<AnimacaoProcedural2D>();
         if (anim == null) anim = root.AddComponent<AnimacaoProcedural2D>();
 
-        Transform sombra = root.transform.Find("Sombra");
-        if (sombra != null)
-        {
-            sombra.localPosition = new Vector3(0f, -0.42f, 0f);
-            sombra.localScale = new Vector3(1.1f, 0.72f, 1f);
-        }
+        AlinharSombraAoSprite(root);
 
         PrefabUtility.SaveAsPrefabAsset(root, caminhoPrefab);
         PrefabUtility.UnloadPrefabContents(root);
         return AssetDatabase.LoadAssetAtPath<GameObject>(caminhoPrefab);
+    }
+
+    public static void AlinharSombraAoSprite(GameObject obj)
+    {
+        if (obj == null) return;
+        SpriteRenderer sr = obj.GetComponent<SpriteRenderer>();
+        if (sr == null || sr.sprite == null) return;
+
+        Bounds b = sr.sprite.bounds;
+        Transform sombra = obj.transform.Find("Sombra");
+        if (sombra == null)
+        {
+            GameObject goSombra = new GameObject("Sombra");
+            goSombra.transform.SetParent(obj.transform, false);
+            sombra = goSombra.transform;
+            SpriteRenderer ssr = goSombra.AddComponent<SpriteRenderer>();
+            ssr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{PastaPixelArt}/Sombra_Oval.png");
+            ssr.color = new Color(0f, 0f, 0f, 0.42f);
+            ssr.sortingLayerName = sr.sortingLayerName;
+            ssr.sortingOrder = -5;
+        }
+
+        sombra.localPosition = new Vector3(0f, b.min.y + 0.04f, 0f);
+        sombra.localScale = new Vector3(
+            Mathf.Clamp(b.size.x * 0.78f, 0.65f, 1.55f),
+            Mathf.Clamp(b.size.x * 0.42f, 0.35f, 0.85f),
+            1f
+        );
+    }
+
+    [MenuItem("Alquimista/Atualizar Prefabs Animados e Sombras")]
+    public static void AtualizarTodosPrefabsESombras()
+    {
+        CriarPrefabsSazonais();
+
+        // Player
+        AplicarAnimadorNoPrefab(
+            "Assets/Prefabs/Player.prefab",
+            ModoAnimador2D.Caminhada,
+            new[] { "Alquimista_Idle_0", "Alquimista_Idle_1" },
+            new[] { "Alquimista_Walk_0", "Alquimista_Walk_1", "Alquimista_Walk_2", "Alquimista_Walk_3" },
+            null,
+            new Color(0.84f, 0.78f, 0.66f, 0.75f),
+            4.0f, 3.2f, 8.5f, 4.5f, 0.24f, true
+        );
+
+        // Slime
+        AplicarAnimadorNoPrefab(
+            "Assets/Prefabs/Inimigo_SlimeElemental.prefab",
+            ModoAnimador2D.PuloSlime,
+            new[] { "Slime_0" },
+            new[] { "Slime_0", "Slime_1", "Slime_2" },
+            null,
+            new Color(1f, 0.62f, 0.32f, 0.75f),
+            0f, 3.0f, 6.5f, 2.2f, 0.35f, false
+        );
+
+        // Escorpião Solar
+        AplicarAnimadorNoPrefab(
+            "Assets/Prefabs/Inimigo_EscorpiaoSolar.prefab",
+            ModoAnimador2D.Caminhada,
+            new[] { "Escorpiao_0" },
+            new[] { "Escorpiao_0", "Escorpiao_1", "Escorpiao_2" },
+            "Escorpiao_Dash",
+            new Color(0.95f, 0.82f, 0.54f, 0.75f),
+            4.5f, 3.0f, 9.0f, 2.4f, 0.26f, false
+        );
+
+        // Esqueleto Arqueiro Outono
+        AplicarAnimadorNoPrefab(
+            "Assets/Prefabs/Inimigo_EsqueletoArqueiro.prefab",
+            ModoAnimador2D.Caminhada,
+            new[] { "Esqueleto_Outono_0" },
+            new[] { "Esqueleto_Outono_0", "Esqueleto_Outono_1", "Esqueleto_Outono_2" },
+            null,
+            new Color(0.85f, 0.70f, 0.45f, 0.70f),
+            4.2f, 3.0f, 7.5f, 2.0f, 0.32f, false
+        );
+
+        // Esqueleto de Fogo Vulcão
+        AplicarAnimadorNoPrefab(
+            "Assets/Prefabs/Inimigo_EsqueletoFogo.prefab",
+            ModoAnimador2D.Caminhada,
+            new[] { "Esqueleto_Fogo_0" },
+            new[] { "Esqueleto_Fogo_0", "Esqueleto_Fogo_1", "Esqueleto_Fogo_2" },
+            null,
+            new Color(1f, 0.52f, 0.16f, 0.85f),
+            4.2f, 3.0f, 7.8f, 2.15f, 0.30f, false
+        );
+
+        // Espectro de Gelo
+        AplicarAnimadorNoPrefab(
+            "Assets/Prefabs/Inimigo_EspectroGelo.prefab",
+            ModoAnimador2D.Levitacao,
+            new[] { "Espectro_0", "Espectro_1", "Espectro_2" },
+            new[] { "Espectro_0", "Espectro_1", "Espectro_2" },
+            null,
+            new Color(0.68f, 0.94f, 1f, 0.80f),
+            2.5f, 4.5f, 6.0f, 2.45f, 0.34f, false
+        );
+
+        // Golem de Magma Chefe
+        AplicarAnimadorNoPrefab(
+            "Assets/Prefabs/Inimigo_GolemMagma_Chefe.prefab",
+            ModoAnimador2D.Caminhada,
+            new[] { "GolemMagma_0" },
+            new[] { "GolemMagma_0", "GolemMagma_1", "GolemMagma_2" },
+            null,
+            new Color(1f, 0.46f, 0.14f, 0.85f),
+            3.0f, 2.5f, 5.5f, 1.65f, 0.36f, false
+        );
+
+        // Alinhar sombras nos prefabs de recursos
+        string[] prefabsRecursos = {
+            "Assets/Prefabs/Recurso_Arvore.prefab",
+            "Assets/Prefabs/Recurso_Rocha.prefab",
+            "Assets/Prefabs/Recurso_VeioCristal.prefab",
+            "Assets/Prefabs/Recurso_Raiz.prefab",
+            "Assets/Prefabs/Arbusto_Frutas.prefab"
+        };
+        foreach (string pr in prefabsRecursos)
+        {
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(pr) == null) continue;
+            GameObject root = PrefabUtility.LoadPrefabContents(pr);
+            AlinharSombraAoSprite(root);
+            PrefabUtility.SaveAsPrefabAsset(root, pr);
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+
+        // Alinhar sombras nas instâncias das 5 cenas
+        for (int i = 0; i < CenasCincoIlhas.Length; i++)
+        {
+            string caminho = CenasCincoIlhas[i];
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(caminho) == null) continue;
+            Scene cena = EditorSceneManager.OpenScene(caminho, OpenSceneMode.Single);
+            foreach (var rm in Object.FindObjectsByType<RecursoMineravel>()) AlinharSombraAoSprite(rm.gameObject);
+            foreach (var ab in Object.FindObjectsByType<ArbustoFrutas>()) AlinharSombraAoSprite(ab.gameObject);
+            foreach (var ie in Object.FindObjectsByType<InimigoElemental>()) AlinharSombraAoSprite(ie.gameObject);
+            var pm = Object.FindAnyObjectByType<PlayerMovement>();
+            if (pm != null) AlinharSombraAoSprite(pm.gameObject);
+            EditorSceneManager.MarkSceneDirty(cena);
+            EditorSceneManager.SaveScene(cena);
+        }
+
+        EditorSceneManager.OpenScene(CenaIlha1, OpenSceneMode.Single);
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        Debug.Log("[ConstrutorIlhas] Todos os prefabs animados, AnimadorSprite2D e sombras alinhadas com sucesso!");
+    }
+
+    private static void AplicarAnimadorNoPrefab(
+        string caminhoPrefab,
+        ModoAnimador2D modo,
+        string[] nomesIdle,
+        string[] nomesMov,
+        string nomeAcao,
+        Color corParticulaPasso,
+        float anguloBalanco,
+        float fpsIdle,
+        float fpsMov,
+        float velRef,
+        float intervaloParticula,
+        bool atualizarPlayerMovement)
+    {
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(caminhoPrefab) == null) return;
+
+        GameObject root = PrefabUtility.LoadPrefabContents(caminhoPrefab);
+
+        AnimacaoProcedural2D proc = root.GetComponent<AnimacaoProcedural2D>();
+        if (proc != null) Object.DestroyImmediate(proc);
+
+        SpriteRenderer sr = root.GetComponent<SpriteRenderer>();
+        Sprite[] framesIdle = CarregarSprites(nomesIdle);
+        Sprite[] framesMov = CarregarSprites(nomesMov);
+        Sprite frameAcao = !string.IsNullOrEmpty(nomeAcao) ? AssetDatabase.LoadAssetAtPath<Sprite>($"{PastaPixelArt}/{nomeAcao}.png") : null;
+
+        if (sr != null && framesIdle.Length > 0 && framesIdle[0] != null)
+        {
+            sr.sprite = framesIdle[0];
+        }
+
+        AlinharSombraAoSprite(root);
+
+        AnimadorSprite2D anim = root.GetComponent<AnimadorSprite2D>();
+        if (anim == null) anim = root.AddComponent<AnimadorSprite2D>();
+
+        SerializedObject so = new SerializedObject(anim);
+        so.FindProperty("_modo").enumValueIndex = (int)modo;
+        PreencherArraySprites(so.FindProperty("_framesIdle"), framesIdle);
+        PreencherArraySprites(so.FindProperty("_framesMovimento"), framesMov);
+        so.FindProperty("_frameAcao").objectReferenceValue = frameAcao;
+        so.FindProperty("_fpsIdle").floatValue = fpsIdle;
+        so.FindProperty("_fpsMovimentoBase").floatValue = fpsMov;
+        so.FindProperty("_velocidadeReferencia").floatValue = velRef;
+        so.FindProperty("_anguloBalanco").floatValue = anguloBalanco;
+        so.FindProperty("_sombra").objectReferenceValue = root.transform.Find("Sombra");
+        so.FindProperty("_emitirParticulasPasso").boolValue = true;
+        so.FindProperty("_corParticulaPasso").colorValue = corParticulaPasso;
+        so.FindProperty("_intervaloParticulaPasso").floatValue = intervaloParticula;
+        so.ApplyModifiedPropertiesWithoutUndo();
+
+        if (atualizarPlayerMovement)
+        {
+            PlayerMovement pm = root.GetComponent<PlayerMovement>();
+            if (pm != null && framesIdle.Length > 0 && framesMov.Length >= 3)
+            {
+                SerializedObject soPm = new SerializedObject(pm);
+                soPm.FindProperty("_spriteIdle").objectReferenceValue = framesIdle[0];
+                soPm.FindProperty("_spriteWalk1").objectReferenceValue = framesMov[0];
+                soPm.FindProperty("_spriteWalk2").objectReferenceValue = framesMov[2];
+                soPm.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
+        PrefabUtility.SaveAsPrefabAsset(root, caminhoPrefab);
+        PrefabUtility.UnloadPrefabContents(root);
+    }
+
+    private static Sprite[] CarregarSprites(string[] nomes)
+    {
+        if (nomes == null) return new Sprite[0];
+        var res = new Sprite[nomes.Length];
+        for (int i = 0; i < nomes.Length; i++)
+        {
+            res[i] = AssetDatabase.LoadAssetAtPath<Sprite>($"{PastaPixelArt}/{nomes[i]}.png");
+        }
+        return res;
+    }
+
+    private static void PreencherArraySprites(SerializedProperty prop, Sprite[] sprites)
+    {
+        prop.arraySize = sprites.Length;
+        for (int i = 0; i < sprites.Length; i++)
+        {
+            prop.GetArrayElementAtIndex(i).objectReferenceValue = sprites[i];
+        }
     }
 }

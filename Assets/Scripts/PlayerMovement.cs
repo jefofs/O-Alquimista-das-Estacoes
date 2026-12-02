@@ -14,6 +14,7 @@ public class PlayerMovement : MonoBehaviour
 
     private Rigidbody2D _rb;
     private SpriteRenderer _spriteRenderer;
+    private AnimadorSprite2D _animador;
     private Vector2 _direcaoInput;
     private float _multiplicadorVelocidade = 1f;
     private float _tempoFimBuffVelocidade;
@@ -36,6 +37,7 @@ public class PlayerMovement : MonoBehaviour
     {
         _rb = GetComponent<Rigidbody2D>();
         _spriteRenderer = GetComponent<SpriteRenderer>();
+        _animador = GetComponent<AnimadorSprite2D>();
         if (_spriteRenderer != null)
         {
             _corOriginal = _spriteRenderer.color;
@@ -162,6 +164,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void AtualizarAnimacaoFrames()
     {
+        if (_animador != null) return;
         if (_spriteRenderer == null || _spriteIdle == null) return;
 
         bool andando = _direcaoInput.sqrMagnitude > 0.01f;

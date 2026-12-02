@@ -215,7 +215,31 @@ public class HUDReceita : MonoBehaviour
         if (_txtQtdCristal != null) _txtQtdCristal.text = (inv != null ? inv.ObterQuantidade(TipoIngrediente.Cristal) : 0).ToString();
         if (_txtQtdEssencia != null) _txtQtdEssencia.text = (inv != null ? inv.ObterQuantidade(TipoIngrediente.Essencia) : 0).ToString();
         if (_txtQtdFruta != null) _txtQtdFruta.text = (inv != null ? inv.ObterQuantidade(TipoIngrediente.Fruta) : 0).ToString();
-        if (_txtQtdRaiz != null) _txtQtdRaiz.text = (inv != null ? inv.ObterQuantidade(TipoIngrediente.Raiz) : 0).ToString();
+
+        bool mostrarSazonal = TemaEstacao.MostrarSazonalNaHUD;
+        Transform painelRec = transform.Find("PainelRecursos");
+        if (painelRec != null)
+        {
+            RectTransform rtPainel = painelRec.GetComponent<RectTransform>();
+            if (rtPainel != null) rtPainel.sizeDelta = new Vector2(mostrarSazonal ? 474f : 404f, 48f);
+
+            Transform trIconeSazonal = painelRec.Find("Icone_Raiz");
+            if (trIconeSazonal != null)
+            {
+                trIconeSazonal.gameObject.SetActive(mostrarSazonal);
+                Image imgSaz = trIconeSazonal.GetComponent<Image>();
+                Sprite spSaz = TemaEstacao.ObterIconeSazonal(_iconeRaiz);
+                if (imgSaz != null && spSaz != null) imgSaz.sprite = spSaz;
+            }
+            Transform trQtdSazonal = painelRec.Find("Qtd_Raiz");
+            if (trQtdSazonal != null) trQtdSazonal.gameObject.SetActive(mostrarSazonal);
+        }
+
+        if (_txtQtdRaiz != null)
+        {
+            _txtQtdRaiz.gameObject.SetActive(mostrarSazonal);
+            _txtQtdRaiz.text = (inv != null ? inv.ObterQuantidade(TipoIngrediente.Raiz) : 0).ToString();
+        }
     }
 
     private void AtualizarMissaoCaldeirao()
@@ -224,7 +248,10 @@ public class HUDReceita : MonoBehaviour
 
         if (_txtTituloEstacao != null)
         {
-            _txtTituloEstacao.text = cald != null ? cald.NomeEstacao : "Ilha 1/5 • Primavera";
+            string nomeTema = TemaEstacao.Instance != null ? TemaEstacao.Instance.NomeEstacao : string.Empty;
+            _txtTituloEstacao.text = !string.IsNullOrEmpty(nomeTema)
+                ? nomeTema
+                : (cald != null ? cald.NomeEstacao : "Ilha 1/5 • Primavera");
         }
         if (_txtSubtituloEtapa != null)
         {
@@ -363,7 +390,7 @@ public class HUDReceita : MonoBehaviour
             TipoIngrediente.Pedra => _iconePedra,
             TipoIngrediente.Cristal => _iconeCristal,
             TipoIngrediente.Essencia => _iconeEssencia,
-            TipoIngrediente.Raiz => _iconeRaiz,
+            TipoIngrediente.Raiz => TemaEstacao.ObterIconeSazonal(_iconeRaiz),
             _ => _iconeFruta
         };
     }
@@ -371,7 +398,9 @@ public class HUDReceita : MonoBehaviour
     private void AoCompletarReceita()
     {
         AtualizarMissaoCaldeirao();
-        string estacao = Caldeirao.Instance != null ? Caldeirao.Instance.NomeEstacao : "Ilha";
+        string estacao = TemaEstacao.Instance != null && !string.IsNullOrEmpty(TemaEstacao.Instance.NomeEstacao)
+            ? TemaEstacao.Instance.NomeEstacao
+            : (Caldeirao.Instance != null ? Caldeirao.Instance.NomeEstacao : "Ilha");
         ExibirAvisoTemporario($"RECEITA COMPLETA! {estacao} purificada!");
     }
 

@@ -170,8 +170,10 @@ public class Caldeirao : MonoBehaviour
 
     private static string FormatarProgresso(TipoIngrediente tipoA, int atualA, int metaA, bool temB, TipoIngrediente tipoB, int atualB, int metaB)
     {
-        if (!temB || metaB <= 0) return $"{tipoA} {atualA}/{metaA}";
-        return $"{tipoA} {atualA}/{metaA} | {tipoB} {atualB}/{metaB}";
+        string nomeA = TemaEstacao.ObterNomeIngrediente(tipoA);
+        if (!temB || metaB <= 0) return $"{nomeA} {atualA}/{metaA}";
+        string nomeB = TemaEstacao.ObterNomeIngrediente(tipoB);
+        return $"{nomeA} {atualA}/{metaA} | {nomeB} {atualB}/{metaB}";
     }
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -257,8 +259,10 @@ public class Caldeirao : MonoBehaviour
 
     private static string FormatarRequisitos(TipoIngrediente tipoA, int metaA, bool temB, TipoIngrediente tipoB, int metaB)
     {
-        if (!temB || metaB <= 0) return $"{metaA} {tipoA}";
-        return $"{metaA} {tipoA}, {metaB} {tipoB}";
+        string nomeA = TemaEstacao.ObterNomeIngrediente(tipoA);
+        if (!temB || metaB <= 0) return $"{metaA} {nomeA}";
+        string nomeB = TemaEstacao.ObterNomeIngrediente(tipoB);
+        return $"{metaA} {nomeA}, {metaB} {nomeB}";
     }
 
     private bool EntregarItem(InventarioAlquimista inv, TipoIngrediente tipo, int meta, ref int entregueAtual)

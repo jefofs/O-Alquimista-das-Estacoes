@@ -45,6 +45,7 @@ public class InimigoElemental : MonoBehaviour
     private int _vidaAtual;
     private Rigidbody2D _rb;
     private SpriteRenderer _spriteRenderer;
+    private AnimadorSprite2D _animador;
     private Color _corOriginal;
     private Transform _alvoPlayer;
     private Vector2 _posicaoInicial;
@@ -66,6 +67,7 @@ public class InimigoElemental : MonoBehaviour
         _vidaAtual = Mathf.Max(1, _vidaMaxima);
         _rb = GetComponent<Rigidbody2D>();
         _spriteRenderer = GetComponent<SpriteRenderer>();
+        _animador = GetComponent<AnimadorSprite2D>();
         if (_spriteRenderer != null)
         {
             _corOriginal = _spriteRenderer.color;
@@ -177,6 +179,10 @@ public class InimigoElemental : MonoBehaviour
         _direcaoEspecial = direcao.sqrMagnitude > 0.001f ? direcao.normalized : Vector2.down;
         _rb.linearVelocity = Vector2.zero;
         AtualizarFlip(_direcaoEspecial.x);
+        if (_animador != null && _comportamento == ComportamentoInimigo.InvestidaDash)
+        {
+            _animador.AtivarFrameAcao(Mathf.Max(0.15f, duracao) + _duracaoDash);
+        }
     }
 
     private void AtualizarEstadoEspecial()

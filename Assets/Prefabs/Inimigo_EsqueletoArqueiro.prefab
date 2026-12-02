@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 2356889015692388670}
   - component: {fileID: 7479884742286908425}
   - component: {fileID: 4646206903822989507}
-  - component: {fileID: 1694877006659777590}
+  - component: {fileID: 8086680600905584858}
   m_Layer: 0
   m_Name: Inimigo_EsqueletoArqueiro
   m_TagString: Untagged
@@ -87,7 +87,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: d4daeedbb701d8e4f961b2cbc72efc57, type: 3}
+  m_Sprite: {fileID: 21300000, guid: dcd5964816f96e444a52662df6cb151d, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -205,7 +205,7 @@ MonoBehaviour:
   _objetoEstatico: 0
   _offsetY: -0.32
   _offsetOrdem: 0
---- !u!114 &1694877006659777590
+--- !u!114 &8086680600905584858
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -214,12 +214,27 @@ MonoBehaviour:
   m_GameObject: {fileID: 3506593540723194410}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d679f06601418774b87e81e1f61e21d1, type: 3}
+  m_Script: {fileID: 11500000, guid: e55a0466e578597429c1e1105bb4e2ae, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AnimacaoProcedural2D
+  m_EditorClassIdentifier: Assembly-CSharp::AnimadorSprite2D
   _modo: 0
-  _intensidade: 0.11
-  _velocidadeAnimacao: 8.5
+  _framesIdle:
+  - {fileID: 21300000, guid: dcd5964816f96e444a52662df6cb151d, type: 3}
+  _framesMovimento:
+  - {fileID: 21300000, guid: dcd5964816f96e444a52662df6cb151d, type: 3}
+  - {fileID: 21300000, guid: 590cf2f316945054292405108b938135, type: 3}
+  - {fileID: 21300000, guid: ef20da34b89a6ee41ad9c1b9105ae7be, type: 3}
+  _frameAcao: {fileID: 0}
+  _fpsIdle: 3
+  _fpsMovimentoBase: 7.5
+  _velocidadeReferencia: 2
+  _anguloBalanco: 4.2
+  _sombra: {fileID: 3460774561071511890}
+  _emitirParticulasPasso: 1
+  _corParticulaPasso: {r: 0.85, g: 0.7, b: 0.45, a: 0.7}
+  _intervaloParticulaPasso: 0.32
+  _amplitudeLevitacao: 0.08
+  _velocidadeLevitacao: 3.2
 --- !u!1 &5342814627098252351
 GameObject:
   m_ObjectHideFlags: 0
@@ -246,8 +261,8 @@ Transform:
   m_GameObject: {fileID: 5342814627098252351}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.42, z: 0}
-  m_LocalScale: {x: 1.1, y: 0.72, z: 1}
+  m_LocalPosition: {x: 0, y: -0.62666667, z: 0}
+  m_LocalScale: {x: 1.04, y: 0.56, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1678344055165288643}

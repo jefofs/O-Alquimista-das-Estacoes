@@ -21,9 +21,11 @@ public class SpawnerIngredientes : MonoBehaviour
     [SerializeField] private Sprite _spriteArvore;
     [SerializeField] private Sprite _spriteRocha;
     [SerializeField] private Sprite _spriteCristal;
+    [SerializeField] private Sprite _spriteRaizSazonal;
     [SerializeField] private float _escalaArvore;
     [SerializeField] private float _escalaRocha;
     [SerializeField] private float _escalaCristal;
+    [SerializeField] private float _escalaRaizSazonal;
 
     [Header("Validação Espacial")]
     [SerializeField] private Tilemap _tilemapChao;
@@ -165,7 +167,7 @@ public class SpawnerIngredientes : MonoBehaviour
         }
         if (raizes < _maxRaizes && _prefabRaiz != null)
         {
-            SpawnarNaZona(_prefabRaiz, _celulasRaizes.Count > 0 ? _celulasRaizes : _celulasGerais, new Color(0.95f, 0.78f, 0.25f, 1f));
+            SpawnarNaZona(_prefabRaiz, _celulasRaizes.Count > 0 ? _celulasRaizes : _celulasGerais, new Color(0.95f, 0.78f, 0.25f, 1f), _spriteRaizSazonal, _escalaRaizSazonal);
         }
     }
 
