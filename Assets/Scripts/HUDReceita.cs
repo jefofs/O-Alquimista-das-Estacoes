@@ -1,15 +1,55 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class HUDReceita : MonoBehaviour
 {
-    [Header("Painel Superior Esquerdo")]
-    [SerializeField] private Text _textoVida;
-    [SerializeField] private Text _textoMochila;
-    [SerializeField] private Text _textoFerramenta;
-    [SerializeField] private Text _textoCaldeirao;
+    [Header("Corações de Vida (5 slots)")]
+    [SerializeField] private Image[] _coracoes;
+    [SerializeField] private Sprite _spriteCoracaoCheio;
+    [SerializeField] private Sprite _spriteCoracaoVazio;
 
-    [Header("Aviso / Prompt Inferior")]
+    [Header("Contadores de Recursos (Ícone + Número)")]
+    [SerializeField] private Text _txtQtdMadeira;
+    [SerializeField] private Text _txtQtdPedra;
+    [SerializeField] private Text _txtQtdCristal;
+    [SerializeField] private Text _txtQtdEssencia;
+    [SerializeField] private Text _txtQtdFruta;
+
+    [Header("Cartão de Missão Alquímica (Caldeirão)")]
+    [SerializeField] private Text _txtTituloEstacao;
+    [SerializeField] private Text _txtSubtituloEtapa;
+    [SerializeField] private GameObject _grupoReqA;
+    [SerializeField] private Image _iconeReqA;
+    [SerializeField] private Text _txtReqA;
+    [SerializeField] private GameObject _grupoReqB;
+    [SerializeField] private Image _iconeReqB;
+    [SerializeField] private Text _txtReqB;
+    [SerializeField] private Image _imgBarraProgresso;
+    [SerializeField] private RectTransform _rtBarraProgresso;
+
+    [Header("Hotbar de 5 Slots")]
+    [SerializeField] private Image[] _fundosSlots;
+    [SerializeField] private Image[] _iconesSlots;
+    [SerializeField] private Text[] _quantidadesSlots;
+    [SerializeField] private Button[] _botoesSlots;
+    [SerializeField] private Text _txtItemSelecionado;
+    [SerializeField] private Sprite _spriteSlotNormal;
+    [SerializeField] private Sprite _spriteSlotSelecionado;
+
+    [Header("Sprites de Ícones")]
+    [SerializeField] private Sprite _iconePicareta;
+    [SerializeField] private Sprite _iconeEspada;
+    [SerializeField] private Sprite _iconeFruta;
+    [SerializeField] private Sprite _iconePocaoVida;
+    [SerializeField] private Sprite _iconeElixirVel;
+    [SerializeField] private Sprite _iconeCadeado;
+    [SerializeField] private Sprite _iconeMadeira;
+    [SerializeField] private Sprite _iconePedra;
+    [SerializeField] private Sprite _iconeCristal;
+    [SerializeField] private Sprite _iconeEssencia;
+
+    [Header("Aviso / Prompt Acima da Hotbar")]
     [SerializeField] private GameObject _painelAviso;
     [SerializeField] private Text _textoAviso;
     [SerializeField] private float _duracaoAviso = 3.2f;
@@ -17,13 +57,20 @@ public class HUDReceita : MonoBehaviour
     private string _promptInteracaoAtual = string.Empty;
     private string _avisoTemporarioAtual = string.Empty;
     private float _tempoFimAviso;
+    private int _ultimaVidaExibida = -1;
+    private Coroutine _rotinaPulsoCoracoes;
+
+    private void Awake()
+    {
+        VincularCliquesHotbar();
+    }
 
     private void OnEnable()
     {
         PlayerVida.OnVidaAlterada += AoAlterarVida;
         InventarioAlquimista.OnInventarioAlterado += AtualizarHUD;
         InventarioAlquimista.OnFerramentaAlterada += AtualizarHUD;
-        PlayerAcoes.OnFerramentaSelecionadaAlterada += AoAlterarFerramentaSelecionada;
+        HotbarAlquimista.OnSlotAlterado += AoAlterarSlotHotbar;
         Caldeirao.OnReceitaAlterada += AtualizarHUD;
         Caldeirao.OnReceitaCompleta += AoCompletarReceita;
         RecursoMineravel.OnAvisoJogador += ExibirAvisoTemporario;
@@ -35,7 +82,7 @@ public class HUDReceita : MonoBehaviour
         PlayerVida.OnVidaAlterada -= AoAlterarVida;
         InventarioAlquimista.OnInventarioAlterado -= AtualizarHUD;
         InventarioAlquimista.OnFerramentaAlterada -= AtualizarHUD;
-        PlayerAcoes.OnFerramentaSelecionadaAlterada -= AoAlterarFerramentaSelecionada;
+        HotbarAlquimista.OnSlotAlterado -= AoAlterarSlotHotbar;
         Caldeirao.OnReceitaAlterada -= AtualizarHUD;
         Caldeirao.OnReceitaCompleta -= AoCompletarReceita;
         RecursoMineravel.OnAvisoJogador -= ExibirAvisoTemporario;
@@ -45,7 +92,7 @@ public class HUDReceita : MonoBehaviour
     private void Start()
     {
         AtualizarHUD();
-        AtualizarTextoAvisoInferior();
+        AtualizarTextoAviso();
     }
 
     private void Update()
@@ -53,145 +100,273 @@ public class HUDReceita : MonoBehaviour
         if (!string.IsNullOrEmpty(_avisoTemporarioAtual) && Time.unscaledTime >= _tempoFimAviso)
         {
             _avisoTemporarioAtual = string.Empty;
-            AtualizarTextoAvisoInferior();
+            AtualizarTextoAviso();
         }
 
-        // Atualizar contagem regressiva da Fervura Final e do Buff de Velocidade
         if (Caldeirao.Instance != null && Caldeirao.Instance.EmFervuraFinal)
         {
-            AtualizarTextoCaldeirao();
+            AtualizarMissaoCaldeirao();
         }
 
         PlayerMovement pm = FindAnyObjectByType<PlayerMovement>();
         if (pm != null && pm.BuffVelocidadeAtivo)
         {
-            AtualizarTextoFerramenta();
+            AtualizarRotuloHotbar();
         }
     }
 
-    private void AoAlterarFerramentaSelecionada(FerramentaEquipada _)
+    private void VincularCliquesHotbar()
     {
-        AtualizarTextoFerramenta();
+        if (_botoesSlots == null) return;
+        for (int i = 0; i < _botoesSlots.Length; i++)
+        {
+            int indice = i;
+            if (_botoesSlots[i] == null) continue;
+            _botoesSlots[i].onClick.RemoveAllListeners();
+            _botoesSlots[i].onClick.AddListener(() =>
+            {
+                if (HotbarAlquimista.Instance != null)
+                {
+                    HotbarAlquimista.Instance.SelecionarSlot(indice);
+                }
+            });
+        }
+    }
+
+    private void AoAlterarSlotHotbar(int _)
+    {
+        AtualizarHotbar();
     }
 
     public void AtualizarHUD()
     {
         if (PlayerVida.Instance != null)
         {
-            AoAlterarVida(PlayerVida.Instance.VidaAtual, PlayerVida.Instance.VidaMaxima);
+            AtualizarCoracoes(PlayerVida.Instance.VidaAtual, PlayerVida.Instance.VidaMaxima, false);
         }
-        else if (_textoVida != null)
+        else
         {
-            _textoVida.text = "Vida: 5/5";
+            AtualizarCoracoes(5, 5, false);
         }
 
-        AtualizarTextoMochila();
-        AtualizarTextoFerramenta();
-        AtualizarTextoCaldeirao();
+        AtualizarContadoresRecursos();
+        AtualizarMissaoCaldeirao();
+        AtualizarHotbar();
     }
 
     private void AoAlterarVida(int vidaAtual, int vidaMaxima)
     {
-        if (_textoVida == null) return;
+        bool animar = _ultimaVidaExibida >= 0 && _ultimaVidaExibida != vidaAtual;
+        _ultimaVidaExibida = vidaAtual;
+        AtualizarCoracoes(vidaAtual, vidaMaxima, animar);
+    }
 
-        _textoVida.text = $"Vida: {vidaAtual}/{vidaMaxima}";
-        if (vidaAtual <= 1)
+    private void AtualizarCoracoes(int vidaAtual, int vidaMaxima, bool animarPulso)
+    {
+        if (_coracoes == null || _coracoes.Length == 0) return;
+
+        for (int i = 0; i < _coracoes.Length; i++)
         {
-            _textoVida.color = new Color(1f, 0.35f, 0.35f, 1f);
+            if (_coracoes[i] == null) continue;
+            bool ativo = i < vidaMaxima;
+            _coracoes[i].gameObject.SetActive(ativo);
+            if (!ativo) continue;
+
+            bool cheio = i < vidaAtual;
+            _coracoes[i].sprite = cheio ? _spriteCoracaoCheio : _spriteCoracaoVazio;
+            _coracoes[i].color = Color.white;
         }
-        else if (vidaAtual <= 2)
+
+        if (animarPulso && isActiveAndEnabled)
         {
-            _textoVida.color = new Color(1f, 0.72f, 0.25f, 1f);
-        }
-        else
-        {
-            _textoVida.color = new Color(0.45f, 1f, 0.55f, 1f);
+            if (_rotinaPulsoCoracoes != null) StopCoroutine(_rotinaPulsoCoracoes);
+            _rotinaPulsoCoracoes = StartCoroutine(RotinaPulsoCoracoes());
         }
     }
 
-    private void AtualizarTextoMochila()
+    private IEnumerator RotinaPulsoCoracoes()
     {
-        if (_textoMochila == null) return;
-
-        int madeira = 0;
-        int pedra = 0;
-        int frutas = 0;
-        int cristais = 0;
-        int essencia = 0;
-
-        if (InventarioAlquimista.Instance != null)
+        float duracao = 0.22f;
+        float t = 0f;
+        while (t < duracao)
         {
-            madeira = InventarioAlquimista.Instance.ObterQuantidade(TipoIngrediente.Madeira);
-            pedra = InventarioAlquimista.Instance.ObterQuantidade(TipoIngrediente.Pedra);
-            frutas = InventarioAlquimista.Instance.ObterQuantidade(TipoIngrediente.Fruta);
-            cristais = InventarioAlquimista.Instance.ObterQuantidade(TipoIngrediente.Cristal);
-            essencia = InventarioAlquimista.Instance.ObterQuantidade(TipoIngrediente.Essencia);
+            t += Time.unscaledDeltaTime;
+            float s = 1f + Mathf.Sin((t / duracao) * Mathf.PI) * 0.22f;
+            for (int i = 0; i < _coracoes.Length; i++)
+            {
+                if (_coracoes[i] != null) _coracoes[i].transform.localScale = Vector3.one * s;
+            }
+            yield return null;
         }
-
-        _textoMochila.text = $"Mochila -> Madeira: {madeira} | Pedra: {pedra} | Frutas: {frutas} | Cristais: {cristais} | Essência: {essencia}";
+        for (int i = 0; i < _coracoes.Length; i++)
+        {
+            if (_coracoes[i] != null) _coracoes[i].transform.localScale = Vector3.one;
+        }
+        _rotinaPulsoCoracoes = null;
     }
 
-    private void AtualizarTextoFerramenta()
+    private void AtualizarContadoresRecursos()
     {
-        if (_textoFerramenta == null) return;
+        InventarioAlquimista inv = InventarioAlquimista.Instance;
+        if (_txtQtdMadeira != null) _txtQtdMadeira.text = (inv != null ? inv.ObterQuantidade(TipoIngrediente.Madeira) : 0).ToString();
+        if (_txtQtdPedra != null) _txtQtdPedra.text = (inv != null ? inv.ObterQuantidade(TipoIngrediente.Pedra) : 0).ToString();
+        if (_txtQtdCristal != null) _txtQtdCristal.text = (inv != null ? inv.ObterQuantidade(TipoIngrediente.Cristal) : 0).ToString();
+        if (_txtQtdEssencia != null) _txtQtdEssencia.text = (inv != null ? inv.ObterQuantidade(TipoIngrediente.Essencia) : 0).ToString();
+        if (_txtQtdFruta != null) _txtQtdFruta.text = (inv != null ? inv.ObterQuantidade(TipoIngrediente.Fruta) : 0).ToString();
+    }
 
-        string nomeFerramenta = "Mãos";
-        Color cor = new Color(0.88f, 0.88f, 0.88f, 1f);
+    private void AtualizarMissaoCaldeirao()
+    {
+        Caldeirao cald = Caldeirao.Instance != null ? Caldeirao.Instance : FindAnyObjectByType<Caldeirao>();
 
-        if (PlayerAcoes.Instance != null)
+        if (_txtTituloEstacao != null)
         {
-            if (PlayerAcoes.Instance.FerramentaAtual == FerramentaEquipada.Espada)
+            _txtTituloEstacao.text = cald != null ? cald.NomeEstacao : "Ilha 1/5 • Primavera";
+        }
+        if (_txtSubtituloEtapa != null)
+        {
+            _txtSubtituloEtapa.text = cald != null ? cald.ObterTituloEtapa() : "Etapa 1/3 — Base Herbal";
+        }
+
+        if (cald == null) return;
+
+        bool mostrarReqs = !cald.EmFervuraFinal && !cald.ReceitaConcluida;
+        cald.ObterRequisitosEtapa(out TipoIngrediente tipoA, out int atualA, out int metaA, out bool temB, out TipoIngrediente tipoB, out int atualB, out int metaB);
+
+        if (_grupoReqA != null) _grupoReqA.SetActive(mostrarReqs);
+        if (mostrarReqs)
+        {
+            if (_iconeReqA != null) _iconeReqA.sprite = ObterIconeIngrediente(tipoA);
+            if (_txtReqA != null)
             {
-                nomeFerramenta = "Espada Alquímica [2]";
-                cor = new Color(0.50f, 0.96f, 1f, 1f);
-            }
-            else if (PlayerAcoes.Instance.FerramentaAtual == FerramentaEquipada.Picareta)
-            {
-                nomeFerramenta = "Picareta [1]";
-                cor = new Color(0.74f, 0.88f, 1f, 1f);
+                _txtReqA.text = $"{atualA}/{metaA}";
+                _txtReqA.color = atualA >= metaA ? new Color(0.55f, 1f, 0.62f, 1f) : Color.white;
             }
         }
 
-        int pocVida = InventarioAlquimista.Instance != null ? InventarioAlquimista.Instance.PocoesVida : 0;
-        int pocVel = InventarioAlquimista.Instance != null ? InventarioAlquimista.Instance.PocoesVelocidade : 0;
+        if (_grupoReqB != null) _grupoReqB.SetActive(mostrarReqs && temB);
+        if (mostrarReqs && temB)
+        {
+            if (_iconeReqB != null) _iconeReqB.sprite = ObterIconeIngrediente(tipoB);
+            if (_txtReqB != null)
+            {
+                _txtReqB.text = $"{atualB}/{metaB}";
+                _txtReqB.color = atualB >= metaB ? new Color(0.55f, 1f, 0.62f, 1f) : Color.white;
+            }
+        }
 
-        string sufixoBuff = string.Empty;
+        float progresso = cald.ObterProgressoEtapa01();
+        if (_rtBarraProgresso != null)
+        {
+            _rtBarraProgresso.localScale = new Vector3(Mathf.Clamp01(progresso), 1f, 1f);
+        }
+
+        if (_imgBarraProgresso != null)
+        {
+            if (cald.EmFervuraFinal)
+            {
+                float pulso = 0.82f + Mathf.Sin(Time.time * 10f) * 0.18f;
+                _imgBarraProgresso.color = new Color(1f, 0.86f * pulso, 0.22f, 1f);
+            }
+            else if (cald.ReceitaConcluida)
+            {
+                _imgBarraProgresso.color = new Color(1f, 0.88f, 0.25f, 1f);
+            }
+            else if (cald.EtapaAtual == 1)
+            {
+                _imgBarraProgresso.color = new Color(0.35f, 0.88f, 0.45f, 1f);
+            }
+            else if (cald.EtapaAtual == 2)
+            {
+                _imgBarraProgresso.color = new Color(0.28f, 0.86f, 0.98f, 1f);
+            }
+            else
+            {
+                _imgBarraProgresso.color = new Color(0.84f, 0.42f, 1f, 1f);
+            }
+        }
+    }
+
+    private void AtualizarHotbar()
+    {
+        InventarioAlquimista inv = InventarioAlquimista.Instance;
+        int slotSelecionado = HotbarAlquimista.Instance != null ? HotbarAlquimista.Instance.SlotAtual : 0;
+
+        if (_fundosSlots != null)
+        {
+            for (int i = 0; i < _fundosSlots.Length; i++)
+            {
+                if (_fundosSlots[i] == null) continue;
+                bool ativo = (i == slotSelecionado);
+                _fundosSlots[i].sprite = ativo ? _spriteSlotSelecionado : _spriteSlotNormal;
+                _fundosSlots[i].transform.localScale = ativo ? Vector3.one * 1.07f : Vector3.one;
+            }
+        }
+
+        if (_iconesSlots != null && _iconesSlots.Length >= 5)
+        {
+            bool temPic = inv != null && inv.TemPicareta;
+            bool temEsp = inv != null && inv.TemEspada;
+            int frutas = inv != null ? inv.ObterQuantidade(TipoIngrediente.Fruta) : 0;
+            int pocVida = inv != null ? inv.PocoesVida : 0;
+            int pocVel = inv != null ? inv.PocoesVelocidade : 0;
+
+            DefinirSlotVisual(0, temPic ? _iconePicareta : _iconeCadeado, temPic ? Color.white : new Color(0.7f, 0.7f, 0.7f, 0.75f), "");
+            DefinirSlotVisual(1, temEsp ? _iconeEspada : _iconeCadeado, temEsp ? Color.white : new Color(0.7f, 0.7f, 0.7f, 0.75f), "");
+            DefinirSlotVisual(2, _iconeFruta, frutas > 0 ? Color.white : new Color(1f, 1f, 1f, 0.35f), frutas.ToString());
+            DefinirSlotVisual(3, _iconePocaoVida, pocVida > 0 ? Color.white : new Color(1f, 1f, 1f, 0.35f), pocVida.ToString());
+            DefinirSlotVisual(4, _iconeElixirVel, pocVel > 0 ? Color.white : new Color(1f, 1f, 1f, 0.35f), pocVel.ToString());
+        }
+
+        AtualizarRotuloHotbar();
+    }
+
+    private void DefinirSlotVisual(int idx, Sprite sp, Color corIcone, string qtd)
+    {
+        if (_iconesSlots != null && idx < _iconesSlots.Length && _iconesSlots[idx] != null)
+        {
+            _iconesSlots[idx].sprite = sp;
+            _iconesSlots[idx].color = corIcone;
+        }
+        if (_quantidadesSlots != null && idx < _quantidadesSlots.Length && _quantidadesSlots[idx] != null)
+        {
+            _quantidadesSlots[idx].text = qtd;
+        }
+    }
+
+    private void AtualizarRotuloHotbar()
+    {
+        if (_txtItemSelecionado == null) return;
+
+        string nome = HotbarAlquimista.Instance != null
+            ? HotbarAlquimista.Instance.ObterNomeSlotAtual()
+            : "Mãos";
+
         PlayerMovement pm = FindAnyObjectByType<PlayerMovement>();
         if (pm != null && pm.BuffVelocidadeAtivo)
         {
-            sufixoBuff = $" [Vel. {Mathf.CeilToInt(pm.TempoRestanteBuffVelocidade)}s]";
+            nome += $"  |  Velocidade +50% ({Mathf.CeilToInt(pm.TempoRestanteBuffVelocidade)}s)";
         }
 
-        _textoFerramenta.text = $"Equipado: {nomeFerramenta} | Poções [F]: {pocVida} | Velocidade [Q]: {pocVel}{sufixoBuff}";
-        _textoFerramenta.color = cor;
+        _txtItemSelecionado.text = nome;
     }
 
-    private void AtualizarTextoCaldeirao()
+    private Sprite ObterIconeIngrediente(TipoIngrediente tipo)
     {
-        if (_textoCaldeirao == null) return;
-
-        Caldeirao caldeirao = Caldeirao.Instance != null
-            ? Caldeirao.Instance
-            : FindAnyObjectByType<Caldeirao>();
-
-        if (caldeirao == null)
+        return tipo switch
         {
-            _textoCaldeirao.text = "Etapa 1/3 — Base Herbal: Frutas 0/4 | Madeira 0/4";
-            return;
-        }
-
-        _textoCaldeirao.text = caldeirao.ObterTextoEtapaHUD();
-        _textoCaldeirao.color = caldeirao.EmFervuraFinal
-            ? new Color(1f, 0.86f, 0.28f, 1f)
-            : new Color(1f, 0.92f, 0.52f, 1f);
+            TipoIngrediente.Fruta => _iconeFruta,
+            TipoIngrediente.Madeira => _iconeMadeira,
+            TipoIngrediente.Pedra => _iconePedra,
+            TipoIngrediente.Cristal => _iconeCristal,
+            TipoIngrediente.Essencia => _iconeEssencia,
+            _ => _iconeFruta
+        };
     }
 
     private void AoCompletarReceita()
     {
-        if (_textoCaldeirao != null)
-        {
-            _textoCaldeirao.text = "Receita Completa! Ilha Purificada!";
-        }
+        AtualizarMissaoCaldeirao();
         ExibirAvisoTemporario("RECEITA COMPLETA! Ilha da Primavera purificada!");
     }
 
@@ -199,16 +374,16 @@ public class HUDReceita : MonoBehaviour
     {
         _avisoTemporarioAtual = mensagem;
         _tempoFimAviso = Time.unscaledTime + _duracaoAviso;
-        AtualizarTextoAvisoInferior();
+        AtualizarTextoAviso();
     }
 
     private void AoAlterarPromptInteracao(string prompt)
     {
         _promptInteracaoAtual = prompt;
-        AtualizarTextoAvisoInferior();
+        AtualizarTextoAviso();
     }
 
-    private void AtualizarTextoAvisoInferior()
+    private void AtualizarTextoAviso()
     {
         if (_textoAviso == null) return;
 
@@ -224,7 +399,7 @@ public class HUDReceita : MonoBehaviour
 
         _textoAviso.text = mensagemAtiva;
         _textoAviso.color = !string.IsNullOrEmpty(_avisoTemporarioAtual)
-            ? new Color(1f, 0.88f, 0.35f, 1f)
+            ? new Color(1f, 0.90f, 0.38f, 1f)
             : Color.white;
     }
 }

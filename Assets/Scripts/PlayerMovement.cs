@@ -6,12 +6,20 @@ public class PlayerMovement : MonoBehaviour
 {
     [SerializeField] private float _velocidade = 5f;
 
+    [Header("Sprites de Caminhada")]
+    [SerializeField] private Sprite _spriteIdle;
+    [SerializeField] private Sprite _spriteWalk1;
+    [SerializeField] private Sprite _spriteWalk2;
+    [SerializeField] private float _fpsCaminhada = 7f;
+
     private Rigidbody2D _rb;
     private SpriteRenderer _spriteRenderer;
     private Vector2 _direcaoInput;
     private float _multiplicadorVelocidade = 1f;
     private float _tempoFimBuffVelocidade;
     private float _proximoRastroVelocidade;
+    private float _cronometroWalk;
+    private bool _usandoFrame1;
 
     public Vector2 UltimaDirecao { get; private set; } = Vector2.down;
     public bool BuffVelocidadeAtivo => Time.time < _tempoFimBuffVelocidade;
@@ -21,6 +29,10 @@ public class PlayerMovement : MonoBehaviour
     {
         _rb = GetComponent<Rigidbody2D>();
         _spriteRenderer = GetComponent<SpriteRenderer>();
+        if (_spriteIdle == null && _spriteRenderer != null)
+        {
+            _spriteIdle = _spriteRenderer.sprite;
+        }
     }
 
     private void Update()
@@ -42,6 +54,7 @@ public class PlayerMovement : MonoBehaviour
 
         LerInput();
         AtualizarOrientacaoVisual();
+        AtualizarAnimacaoFrames();
     }
 
     private void FixedUpdate()
@@ -86,13 +99,30 @@ public class PlayerMovement : MonoBehaviour
     {
         if (_spriteRenderer == null) return;
 
-        if (_direcaoInput.x < -0.01f)
+        if (_direcaoInput.x < -0.01f) _spriteRenderer.flipX = true;
+        else if (_direcaoInput.x > 0.01f) _spriteRenderer.flipX = false;
+    }
+
+    private void AtualizarAnimacaoFrames()
+    {
+        if (_spriteRenderer == null || _spriteIdle == null) return;
+
+        bool andando = _direcaoInput.sqrMagnitude > 0.01f;
+        if (andando && _spriteWalk1 != null && _spriteWalk2 != null)
         {
-            _spriteRenderer.flipX = true;
+            float intervalo = 1f / Mathf.Max(1f, _fpsCaminhada * _multiplicadorVelocidade);
+            _cronometroWalk += Time.deltaTime;
+            if (_cronometroWalk >= intervalo)
+            {
+                _cronometroWalk = 0f;
+                _usandoFrame1 = !_usandoFrame1;
+            }
+            _spriteRenderer.sprite = _usandoFrame1 ? _spriteWalk1 : _spriteWalk2;
         }
-        else if (_direcaoInput.x > 0.01f)
+        else
         {
-            _spriteRenderer.flipX = false;
+            _cronometroWalk = 0f;
+            _spriteRenderer.sprite = _spriteIdle;
         }
     }
 }

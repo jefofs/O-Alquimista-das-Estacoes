@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: 1736844136676578986}
   - component: {fileID: 291249020738362609}
   - component: {fileID: 7965812418307361133}
+  - component: {fileID: 2496044756233649162}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -35,7 +36,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.15, y: 1.15, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 141740232018686566}
@@ -166,7 +167,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1, y: 1}
+    oldSize: {x: 1.3333334, y: 1.3333334}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -187,6 +188,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   _velocidade: 5
+  _spriteIdle: {fileID: 21300000, guid: a4d4a0d6b4bc65e449b7dd285d7cb8ec, type: 3}
+  _spriteWalk1: {fileID: 21300000, guid: 54812577ef9d280419c3981b7d08dbad, type: 3}
+  _spriteWalk2: {fileID: 21300000, guid: 6a2637fc5f5a98a48b4736011e029813, type: 3}
+  _fpsCaminhada: 7
 --- !u!114 &5922896971435114514
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -231,6 +236,9 @@ MonoBehaviour:
   _visualFerramenta: {fileID: 141740232018686566}
   _spritePicareta: {fileID: 21300000, guid: 4a4047cbbe2a0754d956dbab8a6d535c, type: 3}
   _spriteEspada: {fileID: 21300000, guid: 286689dd341bbf14a96531dcd84b5e80, type: 3}
+  _spriteFruta: {fileID: 21300000, guid: 645e621406a3a10468641900ed733357, type: 3}
+  _spritePocaoVida: {fileID: 21300000, guid: 4ecc01f20b9bcc04084dbb43a3a51948, type: 3}
+  _spriteElixirVel: {fileID: 21300000, guid: 15aac9ac08f4e37459dc4052d6792b3b, type: 3}
   _spriteCorte: {fileID: 21300000, guid: 6dbb330ba038ac34d800f2aea8410833, type: 3}
   _duracaoSwing: 0.15
 --- !u!114 &1736844136676578986
@@ -277,6 +285,19 @@ MonoBehaviour:
   _modo: 0
   _intensidade: 0.08
   _velocidadeAnimacao: 10
+--- !u!114 &2496044756233649162
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1469633466245616084}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18fad971b6efc1d458b66f17ba2ae905, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HotbarAlquimista
+  _slotAtual: 0
 --- !u!1 &2056343698072186000
 GameObject:
   m_ObjectHideFlags: 0
@@ -303,8 +324,8 @@ Transform:
   m_GameObject: {fileID: 2056343698072186000}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: -0.3007058, w: 0.95371693}
-  m_LocalPosition: {x: 0.46, y: -0.06, z: 0}
-  m_LocalScale: {x: 0.72, y: 0.72, z: 1}
+  m_LocalPosition: {x: 0.44, y: -0.1, z: 0}
+  m_LocalScale: {x: 0.88, y: 0.88, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4385618543504574640}
@@ -394,8 +415,8 @@ Transform:
   m_GameObject: {fileID: 4975320590106919475}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.44, z: 0}
-  m_LocalScale: {x: 0.85, y: 0.85, z: 1}
+  m_LocalPosition: {x: 0, y: -0.56, z: 0}
+  m_LocalScale: {x: 0.95, y: 0.85, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4385618543504574640}

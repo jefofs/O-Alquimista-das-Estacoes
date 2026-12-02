@@ -44,13 +44,16 @@ public class RecursoMineravel : MonoBehaviour
         _posicaoInicial = transform.position;
     }
 
-    public void ReceberGolpe(int dano, bool jogadorTemPicareta)
+    public void ReceberGolpe(int dano, bool picaretaEquipada, bool possuiPicareta = false)
     {
-        if (_precisaPicareta && !jogadorTemPicareta)
+        if (_precisaPicareta && !picaretaEquipada)
         {
             AcionarFeedback(false);
             EfeitosVisuais2D.CriarBurstParticulas(transform.position, new Color(0.85f, 0.85f, 0.85f, 1f), 5, 1.8f);
-            OnAvisoJogador?.Invoke("Precisa de Picareta! Crie na Bancada (3 Madeiras, 2 Pedras)");
+            string msg = possuiPicareta
+                ? "Equipe a Picareta [1] para minerar Cristais!"
+                : "Forje a Picareta na Bancada! (3 Madeiras, 2 Pedras)";
+            OnAvisoJogador?.Invoke(msg);
             return;
         }
 

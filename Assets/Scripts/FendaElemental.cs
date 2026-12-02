@@ -11,6 +11,10 @@ public class FendaElemental : MonoBehaviour
     [SerializeField] private float _distanciaMinPlayer = 3f;
     [SerializeField] private float _distanciaMaxPlayer = 14f;
 
+    [Header("Animação do Vórtice (6 frames)")]
+    [SerializeField] private Sprite[] _framesAnimacao;
+    [SerializeField] private float _fpsBase = 9f;
+
     [Header("Prefabs")]
     [SerializeField] private GameObject _prefabSlime;
     [SerializeField] private GameObject _prefabDropEssencia;
@@ -18,6 +22,8 @@ public class FendaElemental : MonoBehaviour
 
     private int _vidaAtual;
     private float _cronometroSpawn;
+    private float _cronometroFrame;
+    private int _frameAtual;
     private SpriteRenderer _spriteRenderer;
     private Color _corOriginal;
     private Vector3 _posicaoBase;
@@ -44,10 +50,31 @@ public class FendaElemental : MonoBehaviour
 
     private void Update()
     {
-        if (_vidaAtual <= 0 || _prefabSlime == null) return;
+        if (_vidaAtual <= 0) return;
 
-        float multiplicadorFervura = (Caldeirao.Instance != null && Caldeirao.Instance.EmFervuraFinal) ? 0.5f : 1f;
-        float intervaloAtual = _intervaloSpawn * multiplicadorFervura;
+        bool emFervura = Caldeirao.Instance != null && Caldeirao.Instance.EmFervuraFinal;
+        float intervaloAtual = _intervaloSpawn * (emFervura ? 0.5f : 1f);
+
+        // Animação contínua de 6 frames, acelerando antes do spawn ou na Fervura Final
+        if (_framesAnimacao != null && _framesAnimacao.Length > 0 && _spriteRenderer != null)
+        {
+            bool prestesASpawnar = (intervaloAtual - _cronometroSpawn) <= 2.2f;
+            float multiplicadorFps = (emFervura || prestesASpawnar) ? 1.65f : 1f;
+            float duracaoFrame = 1f / Mathf.Max(1f, _fpsBase * multiplicadorFps);
+
+            _cronometroFrame += Time.deltaTime;
+            if (_cronometroFrame >= duracaoFrame)
+            {
+                _cronometroFrame -= duracaoFrame;
+                _frameAtual = (_frameAtual + 1) % _framesAnimacao.Length;
+                if (_framesAnimacao[_frameAtual] != null)
+                {
+                    _spriteRenderer.sprite = _framesAnimacao[_frameAtual];
+                }
+            }
+        }
+
+        if (_prefabSlime == null) return;
 
         _cronometroSpawn += Time.deltaTime;
         if (_cronometroSpawn >= intervaloAtual)
@@ -89,15 +116,18 @@ public class FendaElemental : MonoBehaviour
         );
     }
 
-    public void ReceberGolpe(int dano, bool jogadorTemEspada)
+    public void ReceberGolpe(int dano, bool espadaEquipada, bool possuiEspada = false)
     {
         if (_vidaAtual <= 0) return;
 
-        if (!jogadorTemEspada)
+        if (!espadaEquipada)
         {
             AcionarFeedback(false);
             EfeitosVisuais2D.CriarBurstParticulas(transform.position, new Color(0.68f, 0.35f, 0.95f, 1f), 6, 1.8f);
-            RecursoMineravel.EmitirAviso("Forje a Espada Alquímica na Bancada para selar a Fenda!");
+            string msg = possuiEspada
+                ? "Equipe a Espada [2] para selar a Fenda!"
+                : "Forje a Espada Alquímica na Bancada para selar a Fenda!";
+            RecursoMineravel.EmitirAviso(msg);
             return;
         }
 

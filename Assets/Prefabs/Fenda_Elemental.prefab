@@ -30,7 +30,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.5, y: 1.5, z: 1}
+  m_LocalScale: {x: 1.3, y: 1.3, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5670060188766524290}
@@ -86,7 +86,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: db0cc27b5676bef4c8c1c6be3422ec99, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f69c14441244a444d8d951872c4cc1c3, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -164,6 +164,14 @@ MonoBehaviour:
   _maximoSlimesNaIlha: 4
   _distanciaMinPlayer: 3
   _distanciaMaxPlayer: 14
+  _framesAnimacao:
+  - {fileID: 21300000, guid: f69c14441244a444d8d951872c4cc1c3, type: 3}
+  - {fileID: 21300000, guid: 8378f9e2a5ba8f542a741d00f50a11cf, type: 3}
+  - {fileID: 21300000, guid: 3eb3f82164e7f8147a42c5626f5b4c4e, type: 3}
+  - {fileID: 21300000, guid: f06208cc50d979244b42d3902c7ab0e9, type: 3}
+  - {fileID: 21300000, guid: 7966985d0e07871478071cb4d686e57b, type: 3}
+  - {fileID: 21300000, guid: b1f2ba6542715954eaa5eb41b79bd9a4, type: 3}
+  _fpsBase: 9
   _prefabSlime: {fileID: 3506593540723194410, guid: 4c7bcbc81a439f745bd60fb2493b02ba, type: 3}
   _prefabDropEssencia: {fileID: 270336401173777085, guid: 38a5906934977c1438c2a686396133fa, type: 3}
   _quantidadeDropEssencia: 2

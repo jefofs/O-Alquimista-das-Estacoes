@@ -7,7 +7,7 @@ public class ArbustoFrutas : MonoBehaviour, IInteragivel
     [SerializeField] private Sprite _spriteComFrutas;
     [SerializeField] private Sprite _spriteVazio;
     [SerializeField] private Transform _indicadorFrutas;
-    [SerializeField] private float _tempoRegeneracao = 8f;
+    [SerializeField] private float _tempoRegeneracao = 42f;
     [SerializeField] private int _minFrutas = 1;
     [SerializeField] private int _maxFrutas = 2;
 

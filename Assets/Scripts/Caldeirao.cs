@@ -10,6 +10,9 @@ public class Caldeirao : MonoBehaviour
     public static event Action OnReceitaAlterada;
     public static event Action OnReceitaCompleta;
 
+    [Header("Estação")]
+    [SerializeField] private string _nomeEstacao = "Ilha 1/5 • Primavera";
+
     [Header("Etapa 1 — Base Herbal")]
     [SerializeField] private int _metaEtapa1Frutas = 4;
     [SerializeField] private int _metaEtapa1Madeiras = 4;
@@ -46,11 +49,56 @@ public class Caldeirao : MonoBehaviour
     private Vector3 _escalaOriginal;
     private Coroutine _rotinaFeedback;
 
+    public string NomeEstacao => _nomeEstacao;
     public int EtapaAtual => _etapaAtual;
     public bool EmFervuraFinal => _emFervuraFinal;
     public float TempoRestanteFervura => _tempoRestanteFervura;
     public float DuracaoFervura => _duracaoFervura;
     public bool ReceitaConcluida => _receitaConcluida;
+
+    public string ObterTituloEtapa()
+    {
+        if (_receitaConcluida) return "Ilha Purificada!";
+        if (_emFervuraFinal) return $"Fervura Final... {Mathf.CeilToInt(_tempoRestanteFervura)}s";
+        return _etapaAtual switch
+        {
+            1 => "Etapa 1/3 — Base Herbal",
+            2 => "Etapa 2/3 — Catalisador Mineral",
+            _ => "Etapa 3/3 — Essência da Estação"
+        };
+    }
+
+    public float ObterProgressoEtapa01()
+    {
+        if (_receitaConcluida) return 1f;
+        if (_emFervuraFinal) return Mathf.Clamp01(1f - (_tempoRestanteFervura / Mathf.Max(0.1f, _duracaoFervura)));
+
+        return _etapaAtual switch
+        {
+            1 => Mathf.Clamp01((float)(_e1Frutas + _e1Madeiras) / Mathf.Max(1, _metaEtapa1Frutas + _metaEtapa1Madeiras)),
+            2 => Mathf.Clamp01((float)(_e2Cristais + _e2Pedras) / Mathf.Max(1, _metaEtapa2Cristais + _metaEtapa2Pedras)),
+            _ => Mathf.Clamp01((float)_e3Essencias / Mathf.Max(1, _metaEtapa3Essencias))
+        };
+    }
+
+    public void ObterRequisitosEtapa(out TipoIngrediente tipoA, out int atualA, out int metaA, out bool temB, out TipoIngrediente tipoB, out int atualB, out int metaB)
+    {
+        if (_etapaAtual == 1)
+        {
+            tipoA = TipoIngrediente.Fruta; atualA = _e1Frutas; metaA = _metaEtapa1Frutas;
+            temB = true; tipoB = TipoIngrediente.Madeira; atualB = _e1Madeiras; metaB = _metaEtapa1Madeiras;
+        }
+        else if (_etapaAtual == 2)
+        {
+            tipoA = TipoIngrediente.Cristal; atualA = _e2Cristais; metaA = _metaEtapa2Cristais;
+            temB = true; tipoB = TipoIngrediente.Pedra; atualB = _e2Pedras; metaB = _metaEtapa2Pedras;
+        }
+        else
+        {
+            tipoA = TipoIngrediente.Essencia; atualA = _e3Essencias; metaA = _metaEtapa3Essencias;
+            temB = false; tipoB = TipoIngrediente.Fruta; atualB = 0; metaB = 0;
+        }
+    }
 
     private void Awake()
     {

@@ -239,7 +239,7 @@ MonoBehaviour:
   _spriteComFrutas: {fileID: 21300000, guid: 5c4596e6a63b07d4baf0f70b1921c8e8, type: 3}
   _spriteVazio: {fileID: 21300000, guid: f3abc42f33b44af449d12e2c9c8e6170, type: 3}
   _indicadorFrutas: {fileID: 0}
-  _tempoRegeneracao: 8
+  _tempoRegeneracao: 42
   _minFrutas: 1
   _maxFrutas: 2
 --- !u!114 &2810499455373545788
