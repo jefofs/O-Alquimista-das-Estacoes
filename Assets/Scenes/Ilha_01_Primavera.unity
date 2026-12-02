@@ -39799,10 +39799,12 @@ MonoBehaviour:
   _prefabArvore: {fileID: 6872477061763568318, guid: 29b18f150b4c2374a9275f30acd180a4, type: 3}
   _prefabRocha: {fileID: 4650142902394527651, guid: 8c764581cf3f9284cb966732872b7ca2, type: 3}
   _prefabVeioCristal: {fileID: 5282929395169248604, guid: 843cb09c136061142add509554a43a1b, type: 3}
+  _prefabRaiz: {fileID: 4650142902394527651, guid: 6ac6955a5cb41bc4088291e61c7937f7, type: 3}
   _intervaloSpawn: 4
   _maxArvores: 5
   _maxRochas: 5
   _maxCristais: 6
+  _maxRaizes: 0
   _tilemapChao: {fileID: 259890048}
   _centroSeguro: {x: -1, y: 0.8}
   _raioCentroSeguro: 4.8
@@ -40628,6 +40630,10 @@ PrefabInstance:
       propertyPath: _painelVitoria
       value: 
       objectReference: {fileID: 892787845}
+    - target: {fileID: 3275881586392524767, guid: 955c38063c1b47f45a2b7904c28c69fb, type: 3}
+      propertyPath: _nomeProximaCena
+      value: Ilha_02_Verao
+      objectReference: {fileID: 0}
     - target: {fileID: 8309881972685329605, guid: 955c38063c1b47f45a2b7904c28c69fb, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

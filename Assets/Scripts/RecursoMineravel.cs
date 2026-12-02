@@ -79,6 +79,7 @@ public class RecursoMineravel : MonoBehaviour
         if (_nomeRecurso == "Arvore") return new Color(0.58f, 0.36f, 0.16f, 1f);
         if (_nomeRecurso == "Rocha") return new Color(0.62f, 0.65f, 0.70f, 1f);
         if (_nomeRecurso == "Cristal") return new Color(0.18f, 0.92f, 1f, 1f);
+        if (_nomeRecurso == "Raiz") return new Color(0.95f, 0.78f, 0.25f, 1f);
         return Color.white;
     }
 

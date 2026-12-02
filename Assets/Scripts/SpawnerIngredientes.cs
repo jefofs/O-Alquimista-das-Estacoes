@@ -8,12 +8,14 @@ public class SpawnerIngredientes : MonoBehaviour
     [SerializeField] private GameObject _prefabArvore;
     [SerializeField] private GameObject _prefabRocha;
     [SerializeField] private GameObject _prefabVeioCristal;
+    [SerializeField] private GameObject _prefabRaiz;
 
     [Header("Limites por Tipo na Ilha")]
     [SerializeField] private float _intervaloSpawn = 5.5f;
     [SerializeField] private int _maxArvores = 5;
     [SerializeField] private int _maxRochas = 5;
     [SerializeField] private int _maxCristais = 6;
+    [SerializeField] private int _maxRaizes = 0;
 
     [Header("Validação Espacial")]
     [SerializeField] private Tilemap _tilemapChao;
@@ -26,6 +28,8 @@ public class SpawnerIngredientes : MonoBehaviour
     private readonly List<Vector3> _celulasBosque = new List<Vector3>();
     private readonly List<Vector3> _celulasPedreira = new List<Vector3>();
     private readonly List<Vector3> _celulasCristais = new List<Vector3>();
+    private readonly List<Vector3> _celulasRaizes = new List<Vector3>();
+    private readonly List<Vector3> _celulasGerais = new List<Vector3>();
     private float _cronometro;
 
     private void Start()
@@ -43,6 +47,8 @@ public class SpawnerIngredientes : MonoBehaviour
         _celulasBosque.Clear();
         _celulasPedreira.Clear();
         _celulasCristais.Clear();
+        _celulasRaizes.Clear();
+        _celulasGerais.Clear();
         if (_tilemapChao == null) return;
 
         BoundsInt bounds = _tilemapChao.cellBounds;
@@ -51,7 +57,9 @@ public class SpawnerIngredientes : MonoBehaviour
             for (int y = bounds.yMin + 1; y < bounds.yMax - 1; y++)
             {
                 Vector3Int pos = new Vector3Int(x, y, 0);
-                if (!_tilemapChao.HasTile(pos)) continue;
+                TileBase tile = _tilemapChao.GetTile(pos);
+                if (tile == null) continue;
+                if (tile.name.Contains("Ponte")) continue;
 
                 // Evitar borda imediata da água e a ponte
                 if (!_tilemapChao.HasTile(new Vector3Int(x + 1, y, 0)) ||
@@ -67,7 +75,9 @@ public class SpawnerIngredientes : MonoBehaviour
 
                 if (Vector2.Distance(world, _centroSeguro) < _raioCentroSeguro) continue;
 
-                // Classificar por zona geográfica da Ilha 1
+                _celulasGerais.Add(world);
+
+                // Classificar por zona geográfica da ilha
                 if (world.x >= 7.5f || world.y <= -4.5f)
                 {
                     _celulasCristais.Add(world);
@@ -79,6 +89,10 @@ public class SpawnerIngredientes : MonoBehaviour
                 else if (world.x <= -3.5f)
                 {
                     _celulasBosque.Add(world);
+                }
+                else
+                {
+                    _celulasRaizes.Add(world);
                 }
             }
         }
@@ -100,6 +114,7 @@ public class SpawnerIngredientes : MonoBehaviour
         int arvores = 0;
         int rochas = 0;
         int cristais = 0;
+        int raizes = 0;
 
         if (ativos != null)
         {
@@ -109,22 +124,28 @@ public class SpawnerIngredientes : MonoBehaviour
                 if (nome == "Arvore") arvores++;
                 else if (nome == "Rocha") rochas++;
                 else if (nome == "Cristal") cristais++;
+                else if (nome == "Raiz") raizes++;
             }
         }
 
         if (arvores < _maxArvores && _prefabArvore != null)
         {
-            SpawnarNaZona(_prefabArvore, _celulasBosque, new Color(0.38f, 0.78f, 0.34f, 1f));
+            SpawnarNaZona(_prefabArvore, _celulasBosque.Count > 0 ? _celulasBosque : _celulasGerais, new Color(0.38f, 0.78f, 0.34f, 1f));
             return;
         }
         if (rochas < _maxRochas && _prefabRocha != null)
         {
-            SpawnarNaZona(_prefabRocha, _celulasPedreira, new Color(0.68f, 0.72f, 0.78f, 1f));
+            SpawnarNaZona(_prefabRocha, _celulasPedreira.Count > 0 ? _celulasPedreira : _celulasGerais, new Color(0.68f, 0.72f, 0.78f, 1f));
             return;
         }
         if (cristais < _maxCristais && _prefabVeioCristal != null)
         {
-            SpawnarNaZona(_prefabVeioCristal, _celulasCristais, new Color(0.24f, 0.92f, 1f, 1f));
+            SpawnarNaZona(_prefabVeioCristal, _celulasCristais.Count > 0 ? _celulasCristais : _celulasGerais, new Color(0.24f, 0.92f, 1f, 1f));
+            return;
+        }
+        if (raizes < _maxRaizes && _prefabRaiz != null)
+        {
+            SpawnarNaZona(_prefabRaiz, _celulasRaizes.Count > 0 ? _celulasRaizes : _celulasGerais, new Color(0.95f, 0.78f, 0.25f, 1f));
         }
     }
 

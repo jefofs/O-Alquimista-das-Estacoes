@@ -20,6 +20,10 @@ public class FendaElemental : MonoBehaviour
     [SerializeField] private GameObject _prefabDropEssencia;
     [SerializeField] private int _quantidadeDropEssencia = 2;
 
+    [Header("Variante Sazonal dos Slimes")]
+    [SerializeField] private Color _tintSlimeInvocado = Color.white;
+    [SerializeField] private float _velocidadeSlimeInvocado = 0f;
+
     private int _vidaAtual;
     private float _cronometroSpawn;
     private float _cronometroFrame;
@@ -107,6 +111,11 @@ public class FendaElemental : MonoBehaviour
         Vector3 posSpawn = transform.position + (Vector3)(dir * 1.15f);
 
         GameObject slime = Instantiate(_prefabSlime, posSpawn, Quaternion.identity);
+        InimigoElemental inimigo = slime.GetComponent<InimigoElemental>();
+        if (inimigo != null)
+        {
+            inimigo.ConfigurarVariante(_tintSlimeInvocado, _velocidadeSlimeInvocado);
+        }
         EfeitosVisuais2D.IniciarAnimacaoSurgimento(
             slime,
             0.1f,

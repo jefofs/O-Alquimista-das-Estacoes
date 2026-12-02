@@ -12,6 +12,7 @@ public class InimigoElemental : MonoBehaviour
     [SerializeField] private float _tempoRecargaAtaque = 1.2f;
     [SerializeField] private float _forcaKnockback = 4.2f;
     [SerializeField] private GameObject _prefabDrop;
+    [SerializeField] private int _quantidadeDrop = 1;
 
     private int _vidaAtual;
     private Rigidbody2D _rb;
@@ -123,6 +124,14 @@ public class InimigoElemental : MonoBehaviour
         }
     }
 
+    public void ConfigurarVariante(Color tint, float velocidadeOverride)
+    {
+        _corOriginal = tint;
+        if (_spriteRenderer == null) _spriteRenderer = GetComponent<SpriteRenderer>();
+        if (_spriteRenderer != null) _spriteRenderer.color = tint;
+        if (velocidadeOverride > 0f) _velocidade = velocidadeOverride;
+    }
+
     public void ReceberDano(int dano, Vector2 direcaoEmpurrao, float multiplicadorKnockback = 1f)
     {
         if (_vidaAtual <= 0) return;
@@ -146,7 +155,12 @@ public class InimigoElemental : MonoBehaviour
         {
             if (_prefabDrop != null)
             {
-                Instantiate(_prefabDrop, transform.position, _prefabDrop.transform.rotation);
+                int totalDrops = Mathf.Max(1, _quantidadeDrop);
+                for (int i = 0; i < totalDrops; i++)
+                {
+                    Vector2 offset = totalDrops > 1 ? Random.insideUnitCircle * 0.45f : Vector2.zero;
+                    Instantiate(_prefabDrop, transform.position + (Vector3)offset, _prefabDrop.transform.rotation);
+                }
             }
             Destroy(gameObject);
             return;

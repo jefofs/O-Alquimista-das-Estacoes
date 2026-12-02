@@ -12,6 +12,18 @@ EditorBuildSettings:
     path: Assets/Scenes/Ilha_01_Primavera.unity
     guid: cfad871054c16384c802e1762cdff765
   - enabled: 1
+    path: Assets/Scenes/Ilha_02_Verao.unity
+    guid: 22575f6acf8fb784e87982e8c1a3692b
+  - enabled: 1
+    path: Assets/Scenes/Ilha_03_Outono.unity
+    guid: 52698c9548257964d92992b0a5762a90
+  - enabled: 1
+    path: Assets/Scenes/Ilha_04_Inverno.unity
+    guid: 3e2c8f78187e1b248a9d8c9195a42a42
+  - enabled: 1
+    path: Assets/Scenes/Ilha_05_Vulcanica.unity
+    guid: f8bb2d5fde16ab8438eddcd8b4275ecd
+  - enabled: 1
     path: Assets/Scenes/VitoriaFinal.unity
     guid: 10eb5e8add70d6a4bb887c4e0fbf9683
   m_configObjects:

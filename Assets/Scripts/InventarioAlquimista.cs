@@ -21,6 +21,10 @@ public class InventarioAlquimista : MonoBehaviour
     [SerializeField] private int _pocoesVida;
     [SerializeField] private int _pocoesVelocidade;
 
+    [Header("Equipamento Inicial da Fase")]
+    [SerializeField] private bool _iniciarComPicareta;
+    [SerializeField] private bool _iniciarComEspada;
+
     public bool TemPicareta => _temPicareta;
     public bool TemEspada => _temEspada;
     public int PocoesVida => _pocoesVida;
@@ -34,6 +38,40 @@ public class InventarioAlquimista : MonoBehaviour
             return;
         }
         Instance = this;
+    }
+
+    private void Start()
+    {
+        if (_iniciarComPicareta || _iniciarComEspada)
+        {
+            AplicarEquipamentoInicialDaFase(_iniciarComPicareta, _iniciarComEspada);
+        }
+    }
+
+    public void AplicarEquipamentoInicialDaFase(bool picareta, bool espada)
+    {
+        bool alterou = false;
+        if (picareta && !_temPicareta)
+        {
+            _temPicareta = true;
+            alterou = true;
+        }
+        if (espada && !_temEspada)
+        {
+            _temEspada = true;
+            alterou = true;
+        }
+
+        if (alterou)
+        {
+            OnFerramentaAlterada?.Invoke();
+            OnInventarioAlterado?.Invoke();
+        }
+
+        if ((picareta || espada) && HotbarAlquimista.Instance != null)
+        {
+            HotbarAlquimista.Instance.SelecionarSlot(0);
+        }
     }
 
     private void OnDestroy()
