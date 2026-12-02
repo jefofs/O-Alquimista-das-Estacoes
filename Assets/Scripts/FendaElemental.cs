@@ -24,6 +24,7 @@ public class FendaElemental : MonoBehaviour
     [Header("Variante Sazonal dos Slimes")]
     [SerializeField] private Color _tintSlimeInvocado = Color.white;
     [SerializeField] private float _velocidadeSlimeInvocado = 0f;
+    [SerializeField] private GameObject _overrideProjetilInimigo;
 
     private int _vidaAtual;
     private float _cronometroSpawn;
@@ -116,6 +117,10 @@ public class FendaElemental : MonoBehaviour
         if (inimigo != null)
         {
             inimigo.ConfigurarVariante(_tintSlimeInvocado, _velocidadeSlimeInvocado);
+            if (_overrideProjetilInimigo != null)
+            {
+                inimigo.ConfigurarProjetilOverride(_overrideProjetilInimigo);
+            }
         }
         EfeitosVisuais2D.IniciarAnimacaoSurgimento(
             slime,

@@ -175,12 +175,12 @@ public static partial class GeradorSpritesPixelArt
             new Color32(158, 52, 198, 255), new Color32(226, 136, 255, 255), sobrescrever);
 
         GerarParArbusto("Arbusto_Inverno_Vazio.png", "Arbusto_Inverno_Cheio.png",
-            new Color32(62, 118, 134, 255), new Color32(118, 184, 206, 255), new Color32(228, 246, 255, 255),
-            new Color32(52, 156, 255, 255), new Color32(172, 232, 255, 255), sobrescrever);
+            new Color32(58, 122, 148, 255), new Color32(118, 192, 224, 255), new Color32(236, 248, 255, 255),
+            new Color32(32, 112, 242, 255), new Color32(168, 232, 255, 255), sobrescrever);
 
         GerarParArbusto("Arbusto_Vulcao_Vazio.png", "Arbusto_Vulcao_Cheio.png",
-            new Color32(86, 78, 94, 255), new Color32(124, 114, 134, 255), new Color32(158, 146, 168, 255),
-            new Color32(255, 86, 28, 255), new Color32(255, 214, 82, 255), sobrescrever);
+            new Color32(116, 104, 124, 255), new Color32(158, 146, 168, 255), new Color32(196, 184, 206, 255),
+            new Color32(255, 92, 24, 255), new Color32(255, 232, 92, 255), sobrescrever);
     }
 
     private static void GerarParArbusto(

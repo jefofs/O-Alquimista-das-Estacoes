@@ -328,6 +328,11 @@ public class InimigoElemental : MonoBehaviour
         if (velocidadeOverride > 0f) _velocidade = velocidadeOverride;
     }
 
+    public void ConfigurarProjetilOverride(GameObject prefabProjetil)
+    {
+        if (prefabProjetil != null) _prefabProjetil = prefabProjetil;
+    }
+
     public void ReceberDano(int dano, Vector2 direcaoEmpurrao, float multiplicadorKnockback = 1f)
     {
         if (_vidaAtual <= 0) return;

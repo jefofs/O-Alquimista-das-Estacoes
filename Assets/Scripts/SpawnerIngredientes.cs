@@ -17,6 +17,14 @@ public class SpawnerIngredientes : MonoBehaviour
     [SerializeField] private int _maxCristais = 6;
     [SerializeField] private int _maxRaizes = 0;
 
+    [Header("Overrides Visuais por Bioma")]
+    [SerializeField] private Sprite _spriteArvore;
+    [SerializeField] private Sprite _spriteRocha;
+    [SerializeField] private Sprite _spriteCristal;
+    [SerializeField] private float _escalaArvore;
+    [SerializeField] private float _escalaRocha;
+    [SerializeField] private float _escalaCristal;
+
     [Header("Validação Espacial")]
     [SerializeField] private Tilemap _tilemapChao;
     [SerializeField] private Vector2 _centroSeguro = new Vector2(-1f, 0.5f);
@@ -51,6 +59,7 @@ public class SpawnerIngredientes : MonoBehaviour
         _celulasGerais.Clear();
         if (_tilemapChao == null) return;
 
+        GeiserLava[] geiseres = FindObjectsByType<GeiserLava>();
         BoundsInt bounds = _tilemapChao.cellBounds;
         for (int x = bounds.xMin + 1; x < bounds.xMax - 1; x++)
         {
@@ -59,7 +68,7 @@ public class SpawnerIngredientes : MonoBehaviour
                 Vector3Int pos = new Vector3Int(x, y, 0);
                 TileBase tile = _tilemapChao.GetTile(pos);
                 if (tile == null) continue;
-                if (tile.name.Contains("Ponte")) continue;
+                if (tile.name.Contains("Ponte") || tile.name.Contains("GeloEscorregadio")) continue;
 
                 // Evitar borda imediata da água e a ponte
                 if (!_tilemapChao.HasTile(new Vector3Int(x + 1, y, 0)) ||
@@ -74,6 +83,17 @@ public class SpawnerIngredientes : MonoBehaviour
                 world.z = 0f;
 
                 if (Vector2.Distance(world, _centroSeguro) < _raioCentroSeguro) continue;
+
+                bool pertoDeGeiser = false;
+                for (int g = 0; g < geiseres.Length; g++)
+                {
+                    if (geiseres[g] != null && Vector2.Distance(world, geiseres[g].transform.position) < 1.6f)
+                    {
+                        pertoDeGeiser = true;
+                        break;
+                    }
+                }
+                if (pertoDeGeiser) continue;
 
                 _celulasGerais.Add(world);
 
@@ -130,17 +150,17 @@ public class SpawnerIngredientes : MonoBehaviour
 
         if (arvores < _maxArvores && _prefabArvore != null)
         {
-            SpawnarNaZona(_prefabArvore, _celulasBosque.Count > 0 ? _celulasBosque : _celulasGerais, new Color(0.38f, 0.78f, 0.34f, 1f));
+            SpawnarNaZona(_prefabArvore, _celulasBosque.Count > 0 ? _celulasBosque : _celulasGerais, new Color(0.38f, 0.78f, 0.34f, 1f), _spriteArvore, _escalaArvore);
             return;
         }
         if (rochas < _maxRochas && _prefabRocha != null)
         {
-            SpawnarNaZona(_prefabRocha, _celulasPedreira.Count > 0 ? _celulasPedreira : _celulasGerais, new Color(0.68f, 0.72f, 0.78f, 1f));
+            SpawnarNaZona(_prefabRocha, _celulasPedreira.Count > 0 ? _celulasPedreira : _celulasGerais, new Color(0.68f, 0.72f, 0.78f, 1f), _spriteRocha, _escalaRocha);
             return;
         }
         if (cristais < _maxCristais && _prefabVeioCristal != null)
         {
-            SpawnarNaZona(_prefabVeioCristal, _celulasCristais.Count > 0 ? _celulasCristais : _celulasGerais, new Color(0.24f, 0.92f, 1f, 1f));
+            SpawnarNaZona(_prefabVeioCristal, _celulasCristais.Count > 0 ? _celulasCristais : _celulasGerais, new Color(0.24f, 0.92f, 1f, 1f), _spriteCristal, _escalaCristal);
             return;
         }
         if (raizes < _maxRaizes && _prefabRaiz != null)
@@ -149,7 +169,7 @@ public class SpawnerIngredientes : MonoBehaviour
         }
     }
 
-    private void SpawnarNaZona(GameObject prefab, List<Vector3> zona, Color corParticula)
+    private void SpawnarNaZona(GameObject prefab, List<Vector3> zona, Color corParticula, Sprite spriteOverride = null, float escalaOverride = 0f)
     {
         if (zona.Count == 0) MapearZonasDaIlha();
         if (zona.Count == 0) return;
@@ -168,6 +188,19 @@ public class SpawnerIngredientes : MonoBehaviour
             if (ocupado == null)
             {
                 GameObject novo = Instantiate(prefab, candidata, Quaternion.identity);
+                if (spriteOverride != null)
+                {
+                    SpriteRenderer sr = novo.GetComponent<SpriteRenderer>();
+                    if (sr != null)
+                    {
+                        sr.sprite = spriteOverride;
+                        sr.color = Color.white;
+                    }
+                }
+                if (escalaOverride > 0f)
+                {
+                    novo.transform.localScale = new Vector3(escalaOverride, escalaOverride, 1f);
+                }
                 if (_containerRecursos != null)
                 {
                     novo.transform.SetParent(_containerRecursos, true);

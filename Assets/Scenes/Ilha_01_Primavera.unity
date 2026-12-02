@@ -49319,6 +49319,12 @@ MonoBehaviour:
   _maxRochas: 5
   _maxCristais: 6
   _maxRaizes: 0
+  _spriteArvore: {fileID: 0}
+  _spriteRocha: {fileID: 0}
+  _spriteCristal: {fileID: 0}
+  _escalaArvore: 0
+  _escalaRocha: 0
+  _escalaCristal: 0
   _tilemapChao: {fileID: 259890048}
   _centroSeguro: {x: -1, y: 0.8}
   _raioCentroSeguro: 4.8

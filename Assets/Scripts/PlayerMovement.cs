@@ -21,6 +21,7 @@ public class PlayerMovement : MonoBehaviour
     private float _tempoFimLentidao;
     private Color _corOriginal = Color.white;
     private bool _tinteGeloAtivo;
+    private int _contadorZonasGelo;
     private float _proximoRastroVelocidade;
     private float _cronometroWalk;
     private bool _usandoFrame1;
@@ -29,6 +30,7 @@ public class PlayerMovement : MonoBehaviour
     public bool BuffVelocidadeAtivo => Time.time < _tempoFimBuffVelocidade;
     public float TempoRestanteBuffVelocidade => Mathf.Max(0f, _tempoFimBuffVelocidade - Time.time);
     public bool EstaLento => Time.time < _tempoFimLentidao;
+    public bool EmGelo => _contadorZonasGelo > 0;
 
     private void Awake()
     {
@@ -71,7 +73,26 @@ public class PlayerMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
-        _rb.linearVelocity = _direcaoInput * (_velocidade * _multiplicadorVelocidade * _multiplicadorLentidao);
+        Vector2 alvo = _direcaoInput * (_velocidade * _multiplicadorVelocidade * _multiplicadorLentidao);
+        if (EmGelo)
+        {
+            float taxa = _direcaoInput.sqrMagnitude > 0.01f ? 4.2f : 2.6f;
+            _rb.linearVelocity = Vector2.Lerp(_rb.linearVelocity, alvo, Mathf.Clamp01(taxa * Time.fixedDeltaTime));
+        }
+        else
+        {
+            _rb.linearVelocity = alvo;
+        }
+    }
+
+    public void EntrarZonaGelo()
+    {
+        _contadorZonasGelo++;
+    }
+
+    public void SairZonaGelo()
+    {
+        _contadorZonasGelo = Mathf.Max(0, _contadorZonasGelo - 1);
     }
 
     public void AplicarLentidao(float multiplicador, float duracao)

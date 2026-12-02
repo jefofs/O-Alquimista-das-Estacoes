@@ -232,9 +232,102 @@ public static partial class ConstrutorIlhas
             dropEssencia, 3
         );
 
+        CriarOuAtualizarPrefabPonteQuebrada();
+        CriarOuAtualizarPrefabGeiserLava();
+
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
-        Debug.Log("[ConstrutorIlhas] 6 novos prefabs (2 projéteis + 4 inimigos sazonais) e Raiz atualizados!");
+        Debug.Log("[ConstrutorIlhas] Prefabs sazonais (projéteis, inimigos, Ponte_Quebrada e Geiser_Lava) atualizados!");
+    }
+
+    private static void CriarOuAtualizarPrefabPonteQuebrada()
+    {
+        const string path = "Assets/Prefabs/Ponte_Quebrada.prefab";
+        Sprite spQueb = AssetDatabase.LoadAssetAtPath<Sprite>($"{PastaPixelArt}/Tile_PonteQuebrada.png");
+        Sprite spCons = AssetDatabase.LoadAssetAtPath<Sprite>($"{PastaPixelArt}/Tile_PonteMadeira.png");
+        TileBase tileCons = AssetDatabase.LoadAssetAtPath<TileBase>($"{PastaTiles}/Tile_PonteMadeira.asset");
+
+        GameObject root = new GameObject("Ponte_Quebrada");
+        root.layer = 0;
+
+        BoxCollider2D blocker = root.AddComponent<BoxCollider2D>();
+        blocker.isTrigger = false;
+        blocker.size = new Vector2(4.0f, 2.0f);
+
+        BoxCollider2D trigger = root.AddComponent<BoxCollider2D>();
+        trigger.isTrigger = true;
+        trigger.size = new Vector2(5.8f, 3.2f);
+
+        var renderizadores = new SpriteRenderer[8];
+        int idx = 0;
+        for (int dx = 0; dx < 4; dx++)
+        {
+            for (int dy = 0; dy < 2; dy++)
+            {
+                GameObject tileGo = new GameObject($"Visual_{dx}_{dy}");
+                tileGo.transform.SetParent(root.transform, false);
+                tileGo.transform.localPosition = new Vector3(-1.5f + dx, -0.5f + dy, 0f);
+                SpriteRenderer sr = tileGo.AddComponent<SpriteRenderer>();
+                sr.sprite = spQueb;
+                sr.sortingLayerName = "Default";
+                sr.sortingOrder = -9;
+                renderizadores[idx++] = sr;
+            }
+        }
+
+        PonteQuebrada pq = root.AddComponent<PonteQuebrada>();
+        SerializedObject so = new SerializedObject(pq);
+        so.FindProperty("_custoMadeira").intValue = 3;
+        so.FindProperty("_custoPedra").intValue = 2;
+        if (spQueb != null) so.FindProperty("_spriteQuebrada").objectReferenceValue = spQueb;
+        if (spCons != null) so.FindProperty("_spriteConsertada").objectReferenceValue = spCons;
+        so.FindProperty("_bloqueadorFisico").objectReferenceValue = blocker;
+        so.FindProperty("_triggerInteracao").objectReferenceValue = trigger;
+        if (tileCons != null) so.FindProperty("_tileConsertada").objectReferenceValue = tileCons;
+
+        SerializedProperty arr = so.FindProperty("_renderizadoresVisual");
+        arr.arraySize = renderizadores.Length;
+        for (int i = 0; i < renderizadores.Length; i++)
+        {
+            arr.GetArrayElementAtIndex(i).objectReferenceValue = renderizadores[i];
+        }
+        so.ApplyModifiedPropertiesWithoutUndo();
+
+        PrefabUtility.SaveAsPrefabAsset(root, path);
+        Object.DestroyImmediate(root);
+    }
+
+    private static void CriarOuAtualizarPrefabGeiserLava()
+    {
+        const string path = "Assets/Prefabs/Geiser_Lava.prefab";
+        Sprite spInat = AssetDatabase.LoadAssetAtPath<Sprite>($"{PastaPixelArt}/Geiser_Inativo.png");
+        Sprite spAvis = AssetDatabase.LoadAssetAtPath<Sprite>($"{PastaPixelArt}/Geiser_Aviso.png");
+        Sprite spErup = AssetDatabase.LoadAssetAtPath<Sprite>($"{PastaPixelArt}/Geiser_Erupcao.png");
+
+        GameObject root = new GameObject("Geiser_Lava");
+        root.layer = 0;
+        root.transform.localScale = new Vector3(1.25f, 1.25f, 1f);
+
+        SpriteRenderer sr = root.AddComponent<SpriteRenderer>();
+        sr.sprite = spInat;
+        sr.color = Color.white;
+        sr.sortingLayerName = "Default";
+        sr.sortingOrder = -6;
+
+        GeiserLava gl = root.AddComponent<GeiserLava>();
+        SerializedObject so = new SerializedObject(gl);
+        if (spInat != null) so.FindProperty("_spriteInativo").objectReferenceValue = spInat;
+        if (spAvis != null) so.FindProperty("_spriteAviso").objectReferenceValue = spAvis;
+        if (spErup != null) so.FindProperty("_spriteErupcao").objectReferenceValue = spErup;
+        so.FindProperty("_duracaoInativo").floatValue = 4.5f;
+        so.FindProperty("_duracaoAviso").floatValue = 1.6f;
+        so.FindProperty("_duracaoErupcao").floatValue = 1.2f;
+        so.FindProperty("_raioDano").floatValue = 0.85f;
+        so.FindProperty("_dano").intValue = 1;
+        so.ApplyModifiedPropertiesWithoutUndo();
+
+        PrefabUtility.SaveAsPrefabAsset(root, path);
+        Object.DestroyImmediate(root);
     }
 
     private static GameObject CriarOuAtualizarPrefabProjetil(
