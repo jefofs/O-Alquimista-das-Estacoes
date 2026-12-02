@@ -125,6 +125,30 @@ public static partial class ConstrutorIlhas
         tmChao.CompressBounds();
         BoundsInt b = tmChao.cellBounds;
 
+        Physics2D.SyncTransforms();
+
+        var areasPonteQuebrada = new System.Collections.Generic.List<Bounds>();
+        foreach (PonteQuebrada pq in Object.FindObjectsByType<PonteQuebrada>())
+        {
+            if (pq == null) continue;
+            foreach (BoxCollider2D bc in pq.GetComponents<BoxCollider2D>())
+            {
+                if (bc != null && !bc.isTrigger)
+                {
+                    Vector3 centroMundo = pq.transform.TransformPoint(bc.offset);
+                    Vector3 escala = pq.transform.lossyScale;
+                    Vector3 tamMundo = new Vector3(
+                        Mathf.Abs(bc.size.x * escala.x),
+                        Mathf.Abs(bc.size.y * escala.y),
+                        1f
+                    );
+                    Bounds bb = new Bounds(centroMundo, tamMundo);
+                    bb.Expand(-0.08f);
+                    areasPonteQuebrada.Add(bb);
+                }
+            }
+        }
+
         tmCol.ClearAllTiles();
         for (int x = b.xMin - 6; x < b.xMax + 6; x++)
         {
@@ -133,7 +157,24 @@ public static partial class ConstrutorIlhas
                 Vector3Int pos = new Vector3Int(x, y, 0);
                 if (!tmChao.HasTile(pos))
                 {
-                    tmCol.SetTile(pos, tileCol);
+                    Vector3 centro = tmChao.GetCellCenterWorld(pos);
+                    centro.z = 0f;
+                    bool dentroPonteQuebrada = false;
+                    for (int p = 0; p < areasPonteQuebrada.Count; p++)
+                    {
+                        Bounds bb = areasPonteQuebrada[p];
+                        if (centro.x >= bb.min.x && centro.x <= bb.max.x &&
+                            centro.y >= bb.min.y && centro.y <= bb.max.y)
+                        {
+                            dentroPonteQuebrada = true;
+                            break;
+                        }
+                    }
+
+                    if (!dentroPonteQuebrada)
+                    {
+                        tmCol.SetTile(pos, tileCol);
+                    }
                 }
             }
         }
@@ -257,8 +298,10 @@ public static partial class ConstrutorIlhas
     {
         const string path = "Assets/Prefabs/Ponte_Quebrada.prefab";
         Sprite spQueb = AssetDatabase.LoadAssetAtPath<Sprite>($"{PastaPixelArt}/Tile_PonteQuebrada.png");
-        Sprite spCons = AssetDatabase.LoadAssetAtPath<Sprite>($"{PastaPixelArt}/Tile_PonteMadeira.png");
-        TileBase tileCons = AssetDatabase.LoadAssetAtPath<TileBase>($"{PastaTiles}/Tile_PonteMadeira.asset");
+        Sprite spPontaEsq = AssetDatabase.LoadAssetAtPath<Sprite>($"{PastaPixelArt}/PonteQuebrada_PontaEsq.png");
+        Sprite spPontaDir = AssetDatabase.LoadAssetAtPath<Sprite>($"{PastaPixelArt}/PonteQuebrada_PontaDir.png");
+        Sprite spCons = AssetDatabase.LoadAssetAtPath<Sprite>($"{PastaPixelArt}/Tile_PonteMadeira_H.png");
+        TileBase tileCons = AssetDatabase.LoadAssetAtPath<TileBase>($"{PastaTiles}/Tile_PonteMadeira_H.asset");
 
         GameObject root = new GameObject("Ponte_Quebrada");
         root.layer = 0;
@@ -290,9 +333,12 @@ public static partial class ConstrutorIlhas
 
         PonteQuebrada pq = root.AddComponent<PonteQuebrada>();
         SerializedObject so = new SerializedObject(pq);
+        so.FindProperty("_orientacao").enumValueIndex = (int)OrientacaoPonte.Horizontal;
         so.FindProperty("_custoMadeira").intValue = 3;
         so.FindProperty("_custoPedra").intValue = 2;
         if (spQueb != null) so.FindProperty("_spriteQuebrada").objectReferenceValue = spQueb;
+        if (spPontaEsq != null) so.FindProperty("_spritePontaInicio").objectReferenceValue = spPontaEsq;
+        if (spPontaDir != null) so.FindProperty("_spritePontaFim").objectReferenceValue = spPontaDir;
         if (spCons != null) so.FindProperty("_spriteConsertada").objectReferenceValue = spCons;
         so.FindProperty("_bloqueadorFisico").objectReferenceValue = blocker;
         so.FindProperty("_triggerInteracao").objectReferenceValue = trigger;
@@ -305,6 +351,8 @@ public static partial class ConstrutorIlhas
             arr.GetArrayElementAtIndex(i).objectReferenceValue = renderizadores[i];
         }
         so.ApplyModifiedPropertiesWithoutUndo();
+
+        pq.AplicarVisualAtual();
 
         PrefabUtility.SaveAsPrefabAsset(root, path);
         Object.DestroyImmediate(root);
@@ -474,24 +522,38 @@ public static partial class ConstrutorIlhas
 
         Bounds b = sr.sprite.bounds;
         Transform sombra = obj.transform.Find("Sombra");
+        Sprite spSombra = AssetDatabase.LoadAssetAtPath<Sprite>($"{PastaPixelArt}/Sombra_Oval.png");
+        SpriteRenderer ssr;
         if (sombra == null)
         {
             GameObject goSombra = new GameObject("Sombra");
             goSombra.transform.SetParent(obj.transform, false);
             sombra = goSombra.transform;
-            SpriteRenderer ssr = goSombra.AddComponent<SpriteRenderer>();
-            ssr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{PastaPixelArt}/Sombra_Oval.png");
+            ssr = goSombra.AddComponent<SpriteRenderer>();
+            if (spSombra != null) ssr.sprite = spSombra;
             ssr.color = new Color(0f, 0f, 0f, 0.42f);
             ssr.sortingLayerName = sr.sortingLayerName;
             ssr.sortingOrder = -5;
         }
+        else
+        {
+            ssr = sombra.GetComponent<SpriteRenderer>();
+            if (ssr != null)
+            {
+                if (ssr.sprite == null && spSombra != null) ssr.sprite = spSombra;
+                ssr.color = new Color(0f, 0f, 0f, 0.42f);
+                ssr.sortingLayerName = sr.sortingLayerName;
+                ssr.sortingOrder = -5;
+            }
+        }
 
-        sombra.localPosition = new Vector3(0f, b.min.y + 0.04f, 0f);
-        sombra.localScale = new Vector3(
-            Mathf.Clamp(b.size.x * 0.78f, 0.65f, 1.55f),
-            Mathf.Clamp(b.size.x * 0.42f, 0.35f, 0.85f),
-            1f
-        );
+        float sombraW = (ssr != null && ssr.sprite != null && ssr.sprite.bounds.size.x > 0.01f)
+            ? ssr.sprite.bounds.size.x
+            : 1f;
+        float larguraAlvo = Mathf.Max(0.38f, b.size.x * 0.78f);
+
+        sombra.localPosition = new Vector3(0f, b.min.y + b.size.y * 0.04f, 0f);
+        sombra.localScale = new Vector3(larguraAlvo / sombraW, (larguraAlvo * 0.52f) / sombraW, 1f);
     }
 
     [MenuItem("Alquimista/Atualizar Prefabs Animados e Sombras")]
@@ -602,6 +664,11 @@ public static partial class ConstrutorIlhas
             foreach (var rm in Object.FindObjectsByType<RecursoMineravel>()) AlinharSombraAoSprite(rm.gameObject);
             foreach (var ab in Object.FindObjectsByType<ArbustoFrutas>()) AlinharSombraAoSprite(ab.gameObject);
             foreach (var ie in Object.FindObjectsByType<InimigoElemental>()) AlinharSombraAoSprite(ie.gameObject);
+            foreach (var fe in Object.FindObjectsByType<FendaElemental>()) AlinharSombraAoSprite(fe.gameObject);
+            var cald = Object.FindAnyObjectByType<Caldeirao>();
+            if (cald != null) AlinharSombraAoSprite(cald.gameObject);
+            var banc = Object.FindAnyObjectByType<BancadaCraft>();
+            if (banc != null) AlinharSombraAoSprite(banc.gameObject);
             var pm = Object.FindAnyObjectByType<PlayerMovement>();
             if (pm != null) AlinharSombraAoSprite(pm.gameObject);
             EditorSceneManager.MarkSceneDirty(cena);

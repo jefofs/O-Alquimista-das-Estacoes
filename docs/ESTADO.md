@@ -1,22 +1,24 @@
 # Estado Atual — O Alquimista das Estações
 
 ## Onde Estamos
-- **Branch atual:** `feat/cinco-ilhas-estacoes` (Overhaul Visual + Animações concluído e commitado localmente; aguardando Prompt B para reconstruir as 5 ilhas com os novos visuais).
-- **Ingrediente Sazonal Dinâmico (`TemaEstacao.cs`):**
-  - Singleton por cena (`_nomeEstacao`, `_usaIngredienteSazonal`, `_nomeIngredienteSazonal`, `_iconeIngredienteSazonal`, `_corIngredienteSazonal`).
-  - Integrado a `HUDReceita.cs` (oculta slot 6 na Ilha 1 / Primavera e adapta ícone sazonal nas Ilhas 2–5), `Caldeirao.cs`, `IngredienteColetavel.cs`, `EfeitosVisuais2D.cs` e `SpawnerIngredientes.cs`.
-- **Overhaul Pixel Art (`GeradorSpritesPixelArt.cs`, `.Sazonais.cs`, `.Personagens.cs`):**
-  - Paletas com 3–4 tons, contorno `#1A1526`, base aterrada em `y=1..2`, `FilterMode.Point`, sem compressão.
-  - Árvores (`Arvore_Primavera/Verao/Outono/Inverno/Vulcao`), rochas (`Rocha_*`), cristais (`Cristal_*`), 4 ingredientes sazonais (`FlorSolar`, `Raiz`, `LotusGlacial`, `Enxofre`), pontes H/V (`Tile_PonteMadeira_H/V`, `Tile_PontePedra_H/V`) e pontas quebradas (`PonteQuebrada_Ponta*`).
-  - Personagens e inimigos multi-frame (`32x32`, PPU `24`): `Alquimista_Idle_0..1`, `Alquimista_Walk_0..3`, `Slime_0..2`, `Escorpiao_0..2` + `Escorpiao_Dash`, `Esqueleto_Outono_0..2`, `Esqueleto_Fogo_0..2`, `Espectro_0..2`, `GolemMagma_0..2`.
-- **Novo Sistema de Animação (`AnimadorSprite2D.cs`) e Alinhamento de Sombras:**
-  - Substituiu `AnimacaoProcedural2D` nos prefabs `Player`, `Inimigo_SlimeElemental`, `Inimigo_EscorpiaoSolar`, `Inimigo_EsqueletoArqueiro`, `Inimigo_EsqueletoFogo` (novo prefab), `Inimigo_EspectroGelo` e `Inimigo_GolemMagma_Chefe`.
-  - `ConstrutorIlhas.AlinharSombraAoSprite()` aplicou sombras proporcionais e alinhadas nos prefabs e nas 5 cenas.
+- **Branch atual:** `feat/cinco-ilhas-estacoes` (Reconstrução completa das 5 ilhas + polimento visual concluídos e commitados localmente).
+- **Pontes Naturais H/V e Quebradas (`PonteQuebrada.cs`, `ConstrutorIlhas.cs`):**
+  - Pontes inteiras usam tiles orientados (`Tile_PonteMadeira_H/V` nas Ilhas 2–4; `Tile_PontePedra_H/V` na Ilha 5) embutidos 1 tile nas margens de terra.
+  - `PonteQuebrada` suporta `OrientacaoPonte` (`Horizontal`/`Vertical`), exibindo apenas pontas quebradas nas margens com água visível no vão central até o reparo (`[E]`).
+  - `CorrigirColisaoAguaCenaAtual()` exclui apenas o vão da `PonteQuebrada` (com `Physics2D.SyncTransforms()`), mantendo água/lava 100% bloqueada ao redor (`shapeCount > 0`).
+- **Ilhas Sazonais, `TemaEstacao` e Anti-Sobreposição:**
+  - `Ilha_01_Primavera` ("Ilha 1/5 • Primavera"): layout tutorial preservado, slot 6 oculto na HUD, decorações sobrepostas limpas, animadores e sombras alinhados.
+  - `Ilha_02_Verao` ("Ilha 2/5 • Atol Solar"): `Flor Solar`, ponte quebrada H (`3` Madeiras, `2` Pedras), `Inimigo_EscorpiaoSolar`.
+  - `Ilha_03_Outono` ("Ilha 3/5 • Ruínas do Crepúsculo"): `Raiz Ancestral`, 1 ponte H + 1 ponte V, `Rocha_Outono`, `Inimigo_EsqueletoArqueiro`.
+  - `Ilha_04_Inverno` ("Ilha 4/5 • Arquipélago Glacial"): `Lótus Glacial`, pontes H/V + ponte quebrada V Sul (`4` Madeiras, `3` Pedras), `ZonaGelo`, `Inimigo_EspectroGelo`.
+  - `Ilha_05_Vulcanica` ("Ilha 5/5 • Caldeira Primordial"): `Enxofre`, pontes de pedra H/V, 5 `Geiser_Lava`, Fendas com `Inimigo_EsqueletoFogo`, Arena Boss com `Inimigo_GolemMagma_Chefe`.
+  - Grade/lista estrita aplicada: `>= 2.0` entre sólidos, `>= 2.5` do acampamento/pontes, `>= 1.2` da água, `>= 1.3` entre decorações, sombras alinhadas (`MissingShadows=0`) e `Global Light 2D` branca (`1.0`).
+  - `SpawnerIngredientes.cs`: atualizado com sprites/escalas por bioma, folga `_raioEspacoLivre = 1.9` e realinhamento de sombra.
 
 ## Validação Realizada
 - `script recompile` e `console status`: `0` erros, `0` warnings.
-- Verificação automatizada de 40 sprites (`FilterMode.Point`, `Uncompressed`, não nulos) e dos 7 prefabs animados (`AnimadorSprite2D` configurado, `AnimacaoProcedural2D` removido, `Sombra` em `y=-0.63`).
-- Inspeção visual em PNGs de árvores, ingredientes sazonais, personagens, inimigos e pontes.
+- Auditoria nas 5 cenas: Build Settings `[0..6]` ativo, `Tilemap_ColisaoAgua` verificado célula a célula nas pontes quebradas das Ilhas 2 e 4, `0` sobreposições nas Ilhas 2–5 e `0` decorações sobrepostas ou na água nas 5 ilhas.
+- Inspeção visual em Scene View (Ilhas 2–5 + close-ups das pontes/arena) e Play Mode HUD (Ilhas 1 e 2).
 
-## Próximos Passos (Prompt B)
-- Reconstruir as 5 ilhas aplicando `TemaEstacao`, os novos visuais sazonais, pontes H/V/pontas quebradas e zero sobreposições.
+## Próximos Passos
+- Aguardar confirmação do usuário para `git push -u origin feat/cinco-ilhas-estacoes` e abertura do PR para `main`.

@@ -1,14 +1,23 @@
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
+public enum OrientacaoPonte
+{
+    Horizontal,
+    Vertical
+}
+
 public class PonteQuebrada : MonoBehaviour, IInteragivel
 {
-    [Header("Custo de Reparo")]
+    [Header("Orientação e Custo")]
+    [SerializeField] private OrientacaoPonte _orientacao = OrientacaoPonte.Horizontal;
     [SerializeField] private int _custoMadeira = 3;
     [SerializeField] private int _custoPedra = 2;
 
     [Header("Visuais")]
     [SerializeField] private Sprite _spriteQuebrada;
+    [SerializeField] private Sprite _spritePontaInicio;
+    [SerializeField] private Sprite _spritePontaFim;
     [SerializeField] private Sprite _spriteConsertada;
     [SerializeField] private SpriteRenderer[] _renderizadoresVisual;
 
@@ -41,7 +50,7 @@ public class PonteQuebrada : MonoBehaviour, IInteragivel
             }
         }
 
-        AtualizarSprites(_reparada ? _spriteConsertada : _spriteQuebrada);
+        AplicarVisualAtual();
     }
 
     public string ObterPromptInteracao()
@@ -81,7 +90,7 @@ public class PonteQuebrada : MonoBehaviour, IInteragivel
         if (_bloqueadorFisico != null) _bloqueadorFisico.enabled = false;
         if (_triggerInteracao != null) _triggerInteracao.enabled = false;
 
-        AtualizarSprites(_spriteConsertada);
+        AplicarVisualAtual();
         AtualizarTilesSeConfigurado();
 
         EfeitosVisuais2D.CriarBurstParticulas(transform.position, new Color(0.76f, 0.54f, 0.28f, 1f), 16, 2.8f);
@@ -90,14 +99,65 @@ public class PonteQuebrada : MonoBehaviour, IInteragivel
         RecursoMineravel.EmitirAviso("Ponte reparada! Nova área liberada!");
     }
 
-    private void AtualizarSprites(Sprite sprite)
+    public void AplicarVisualAtual()
     {
-        if (sprite == null || _renderizadoresVisual == null) return;
+        if (_renderizadoresVisual == null || _renderizadoresVisual.Length == 0) return;
+
+        if (_reparada)
+        {
+            for (int i = 0; i < _renderizadoresVisual.Length; i++)
+            {
+                SpriteRenderer sr = _renderizadoresVisual[i];
+                if (sr == null) continue;
+                sr.enabled = true;
+                if (_spriteConsertada != null) sr.sprite = _spriteConsertada;
+            }
+            return;
+        }
+
+        float minCoord = float.MaxValue;
+        float maxCoord = float.MinValue;
         for (int i = 0; i < _renderizadoresVisual.Length; i++)
         {
-            if (_renderizadoresVisual[i] != null)
+            SpriteRenderer sr = _renderizadoresVisual[i];
+            if (sr == null) continue;
+            float coord = _orientacao == OrientacaoPonte.Horizontal
+                ? sr.transform.localPosition.x
+                : sr.transform.localPosition.y;
+            if (coord < minCoord) minCoord = coord;
+            if (coord > maxCoord) maxCoord = coord;
+        }
+
+        bool temVao = (maxCoord - minCoord) > 0.2f;
+        for (int i = 0; i < _renderizadoresVisual.Length; i++)
+        {
+            SpriteRenderer sr = _renderizadoresVisual[i];
+            if (sr == null) continue;
+
+            float coord = _orientacao == OrientacaoPonte.Horizontal
+                ? sr.transform.localPosition.x
+                : sr.transform.localPosition.y;
+
+            if (!temVao)
             {
-                _renderizadoresVisual[i].sprite = sprite;
+                sr.enabled = true;
+                if (_spriteQuebrada != null) sr.sprite = _spriteQuebrada;
+            }
+            else if (Mathf.Abs(coord - minCoord) < 0.1f)
+            {
+                sr.enabled = true;
+                Sprite spInicio = _spritePontaInicio != null ? _spritePontaInicio : _spriteQuebrada;
+                if (spInicio != null) sr.sprite = spInicio;
+            }
+            else if (Mathf.Abs(coord - maxCoord) < 0.1f)
+            {
+                sr.enabled = true;
+                Sprite spFim = _spritePontaFim != null ? _spritePontaFim : _spriteQuebrada;
+                if (spFim != null) sr.sprite = spFim;
+            }
+            else
+            {
+                sr.enabled = false;
             }
         }
     }
@@ -109,10 +169,7 @@ public class PonteQuebrada : MonoBehaviour, IInteragivel
         {
             if (_renderizadoresVisual[i] == null) continue;
             Vector3Int cel = _tilemapChao.WorldToCell(_renderizadoresVisual[i].transform.position);
-            if (_tilemapChao.HasTile(cel))
-            {
-                _tilemapChao.SetTile(cel, _tileConsertada);
-            }
+            _tilemapChao.SetTile(cel, _tileConsertada);
         }
     }
 }

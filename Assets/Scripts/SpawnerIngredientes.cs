@@ -32,7 +32,7 @@ public class SpawnerIngredientes : MonoBehaviour
     [SerializeField] private Vector2 _centroSeguro = new Vector2(-1f, 0.5f);
     [SerializeField] private float _raioCentroSeguro = 4.6f;
     [SerializeField] private float _distanciaMinPlayer = 4.0f;
-    [SerializeField] private float _raioEspacoLivre = 1.55f;
+    [SerializeField] private float _raioEspacoLivre = 1.9f;
     [SerializeField] private Transform _containerRecursos;
 
     private readonly List<Vector3> _celulasBosque = new List<Vector3>();
@@ -62,7 +62,27 @@ public class SpawnerIngredientes : MonoBehaviour
         if (_tilemapChao == null) return;
 
         GeiserLava[] geiseres = FindObjectsByType<GeiserLava>();
+        PonteQuebrada[] pontesQuebradas = FindObjectsByType<PonteQuebrada>();
+        var posicoesPontes = new List<Vector3>();
+        for (int p = 0; p < pontesQuebradas.Length; p++)
+        {
+            if (pontesQuebradas[p] != null) posicoesPontes.Add(pontesQuebradas[p].transform.position);
+        }
+
         BoundsInt bounds = _tilemapChao.cellBounds;
+        for (int x = bounds.xMin + 1; x < bounds.xMax - 1; x++)
+        {
+            for (int y = bounds.yMin + 1; y < bounds.yMax - 1; y++)
+            {
+                Vector3Int pos = new Vector3Int(x, y, 0);
+                TileBase tile = _tilemapChao.GetTile(pos);
+                if (tile != null && tile.name.Contains("Ponte"))
+                {
+                    posicoesPontes.Add(_tilemapChao.GetCellCenterWorld(pos));
+                }
+            }
+        }
+
         for (int x = bounds.xMin + 1; x < bounds.xMax - 1; x++)
         {
             for (int y = bounds.yMin + 1; y < bounds.yMax - 1; y++)
@@ -72,24 +92,42 @@ public class SpawnerIngredientes : MonoBehaviour
                 if (tile == null) continue;
                 if (tile.name.Contains("Ponte") || tile.name.Contains("GeloEscorregadio")) continue;
 
-                // Evitar borda imediata da água e a ponte
-                if (!_tilemapChao.HasTile(new Vector3Int(x + 1, y, 0)) ||
-                    !_tilemapChao.HasTile(new Vector3Int(x - 1, y, 0)) ||
-                    !_tilemapChao.HasTile(new Vector3Int(x, y + 1, 0)) ||
-                    !_tilemapChao.HasTile(new Vector3Int(x, y - 1, 0)))
+                // Exigir 8 vizinhos válidos no Tilemap para afastar da borda de água/lava
+                bool bordaAgua = false;
+                for (int dx = -1; dx <= 1 && !bordaAgua; dx++)
                 {
-                    continue;
+                    for (int dy = -1; dy <= 1; dy++)
+                    {
+                        if (dx == 0 && dy == 0) continue;
+                        if (!_tilemapChao.HasTile(new Vector3Int(x + dx, y + dy, 0)))
+                        {
+                            bordaAgua = true;
+                            break;
+                        }
+                    }
                 }
+                if (bordaAgua) continue;
 
                 Vector3 world = _tilemapChao.GetCellCenterWorld(pos);
                 world.z = 0f;
 
                 if (Vector2.Distance(world, _centroSeguro) < _raioCentroSeguro) continue;
 
+                bool pertoPonte = false;
+                for (int p = 0; p < posicoesPontes.Count; p++)
+                {
+                    if (Vector2.Distance(world, posicoesPontes[p]) < 2.5f)
+                    {
+                        pertoPonte = true;
+                        break;
+                    }
+                }
+                if (pertoPonte) continue;
+
                 bool pertoDeGeiser = false;
                 for (int g = 0; g < geiseres.Length; g++)
                 {
-                    if (geiseres[g] != null && Vector2.Distance(world, geiseres[g].transform.position) < 1.6f)
+                    if (geiseres[g] != null && Vector2.Distance(world, geiseres[g].transform.position) < 2.0f)
                     {
                         pertoDeGeiser = true;
                         break;
@@ -167,7 +205,8 @@ public class SpawnerIngredientes : MonoBehaviour
         }
         if (raizes < _maxRaizes && _prefabRaiz != null)
         {
-            SpawnarNaZona(_prefabRaiz, _celulasRaizes.Count > 0 ? _celulasRaizes : _celulasGerais, new Color(0.95f, 0.78f, 0.25f, 1f), _spriteRaizSazonal, _escalaRaizSazonal);
+            Color corRaiz = TemaEstacao.ObterCorIngrediente(TipoIngrediente.Raiz);
+            SpawnarNaZona(_prefabRaiz, _celulasRaizes.Count > 0 ? _celulasRaizes : _celulasGerais, corRaiz, _spriteRaizSazonal, _escalaRaizSazonal);
         }
     }
 
@@ -190,19 +229,28 @@ public class SpawnerIngredientes : MonoBehaviour
             if (ocupado == null)
             {
                 GameObject novo = Instantiate(prefab, candidata, Quaternion.identity);
-                if (spriteOverride != null)
+                SpriteRenderer sr = novo.GetComponent<SpriteRenderer>();
+                if (spriteOverride != null && sr != null)
                 {
-                    SpriteRenderer sr = novo.GetComponent<SpriteRenderer>();
-                    if (sr != null)
-                    {
-                        sr.sprite = spriteOverride;
-                        sr.color = Color.white;
-                    }
+                    sr.sprite = spriteOverride;
+                    sr.color = Color.white;
                 }
                 if (escalaOverride > 0f)
                 {
                     novo.transform.localScale = new Vector3(escalaOverride, escalaOverride, 1f);
                 }
+
+                Transform sombra = novo.transform.Find("Sombra");
+                if (sombra != null && sr != null && sr.sprite != null)
+                {
+                    Bounds sb = sr.sprite.bounds;
+                    SpriteRenderer ssr = sombra.GetComponent<SpriteRenderer>();
+                    float sombraW = (ssr != null && ssr.sprite != null && ssr.sprite.bounds.size.x > 0.01f) ? ssr.sprite.bounds.size.x : 1f;
+                    float larguraAlvo = Mathf.Max(0.38f, sb.size.x * 0.78f);
+                    sombra.localPosition = new Vector3(0f, sb.min.y + sb.size.y * 0.04f, 0f);
+                    sombra.localScale = new Vector3(larguraAlvo / sombraW, (larguraAlvo * 0.52f) / sombraW, 1f);
+                }
+
                 if (_containerRecursos != null)
                 {
                     novo.transform.SetParent(_containerRecursos, true);
