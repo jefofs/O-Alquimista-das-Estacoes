@@ -3,7 +3,7 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 
-public static class GeradorSpritesPixelArt
+public static partial class GeradorSpritesPixelArt
 {
     private const string PastaPixelArt = "Assets/Sprites/PixelArt";
     private const string PastaUI = "Assets/Sprites/UI";
@@ -33,6 +33,7 @@ public static class GeradorSpritesPixelArt
         GerarSpritesUI(sobrescrever);
         GerarSpritesRaiz(sobrescrever);
         GerarTilesSazonais(sobrescrever);
+        GerarSpritesSazonaisEInimigos(sobrescrever);
 
         AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
         ConfigurarImportacaoTodos();
@@ -47,7 +48,15 @@ public static class GeradorSpritesPixelArt
             string caminhoAsset = caminhoSistema.Replace("\\", "/");
             string nome = Path.GetFileNameWithoutExtension(caminhoAsset);
             float ppu = 16f;
-            if (nome.StartsWith("Alquimista_") || nome.StartsWith("Ferramenta_") || nome.StartsWith("Fenda_Elemental") || nome == "No_Raiz")
+            if (nome.StartsWith("Alquimista_") ||
+                nome.StartsWith("Ferramenta_") ||
+                nome.StartsWith("Fenda_Elemental") ||
+                nome == "No_Raiz" ||
+                nome.StartsWith("Arvore_") ||
+                nome.StartsWith("Rocha_") ||
+                nome.StartsWith("Cristal_") ||
+                nome.StartsWith("Inimigo_") ||
+                nome.StartsWith("Geiser_"))
             {
                 ppu = 24f;
             }
@@ -1015,75 +1024,77 @@ public static class GeradorSpritesPixelArt
 
     private static void GerarSpritesRaiz(bool sobrescrever)
     {
-        // No_Raiz.png (24x24, PPU = 24) - tufo de raízes douradas/âmbar emergindo do solo
+        // No_Raiz.png (24x24, PPU = 24) - montinho de terra com raízes enterradas e 3 brotos verde-dourados
         var palNoRaiz = new Dictionary<char, Color32>
         {
             ['.'] = new Color32(0, 0, 0, 0),
-            ['k'] = new Color32(43, 27, 16, 255),
-            ['g'] = new Color32(72, 168, 56, 255),
-            ['l'] = new Color32(138, 224, 82, 255),
-            ['h'] = new Color32(255, 240, 152, 255),
-            ['y'] = new Color32(255, 206, 74, 255),
-            ['a'] = new Color32(226, 144, 42, 255),
-            ['b'] = new Color32(168, 92, 26, 255),
-            ['d'] = new Color32(118, 66, 32, 255),
+            ['k'] = new Color32(27, 21, 37, 255),
+            ['h'] = new Color32(232, 255, 148, 255),
+            ['l'] = new Color32(158, 230, 78, 255),
+            ['g'] = new Color32(75, 184, 64, 255),
+            ['y'] = new Color32(255, 210, 90, 255),
+            ['a'] = new Color32(217, 138, 46, 255),
+            ['b'] = new Color32(143, 82, 34, 255),
+            ['s'] = new Color32(110, 71, 43, 255),
+            ['d'] = new Color32(74, 46, 27, 255),
         };
         string[] noRaiz = {
             "........................",
             "...........kk...........",
-            "..........kllk..........",
-            ".........klgglk.........",
-            "......kk..kggk..kk......",
-            ".....kllk.kggk.kllk.....",
-            ".....klggkkggkkgglk.....",
-            "......kkggkyykggkk......",
-            ".......kkkyhhkykk.......",
-            "........khyyyhyk........",
-            ".......khyyyyyayk.......",
-            "......khyyyayyyayk......",
-            ".....khyyakakayyyak.....",
-            "....khyyak...kayyyak....",
-            "...khyyabk...kbayyyak...",
-            "...kyyabk..kk.kbayybk...",
-            "..kyyabk..khyk.kbayybk..",
-            "..kyabk..khyabk.kbaybk..",
-            "..kbbk..kbbkbbk..kbbdk..",
-            ".kdddk..kdk.kdk..kdddk..",
-            "..kkk...kk...kk...kkk...",
+            "..........khhk..........",
+            ".....kk...klgk...kk.....",
+            "....khhk..klgk..khhk....",
+            "....klggk.kggk.kgglk....",
+            ".....kgggkkyykggggk.....",
+            "......kggkyyyykggk......",
+            ".......kkyyyyyykk.......",
+            "........khyyyyak........",
+            "......kkkyyaayykkk......",
+            ".....kbyyaakbkaaybk.....",
+            "....kbbak.kbbk.kabdk....",
+            "...kssskkkbbbbkkksssk...",
+            "..kssssddbbbbbbddssssk..",
+            ".ksssddddsbbbbbsdddsssk.",
+            ".kssddssddddddddssddssk.",
+            ".kddddddddddddddddddddk.",
+            "..kkkkkkkkkkkkkkkkkkkk..",
+            "........................",
+            "........................",
             "........................",
             "........................",
             "........................"
         };
         SalvarTexturaDeMapa(PastaPixelArt, "No_Raiz.png", noRaiz, palNoRaiz, sobrescrever);
 
-        // Drop_Raiz.png (16x16, PPU = 16) - raiz dourada brilhante para drop e HUD
+        // Drop_Raiz.png (16x16, PPU = 16) - raiz mágica estilo gengibre/mandrágora dourada
         var palDropRaiz = new Dictionary<char, Color32>
         {
             ['.'] = new Color32(0, 0, 0, 0),
-            ['k'] = new Color32(43, 27, 16, 255),
-            ['g'] = new Color32(82, 184, 62, 255),
-            ['l'] = new Color32(152, 232, 92, 255),
-            ['h'] = new Color32(255, 244, 168, 255),
-            ['y'] = new Color32(255, 210, 82, 255),
-            ['a'] = new Color32(224, 140, 38, 255),
-            ['b'] = new Color32(166, 88, 24, 255),
+            ['k'] = new Color32(27, 21, 37, 255),
+            ['h'] = new Color32(228, 255, 146, 255),
+            ['l'] = new Color32(152, 230, 82, 255),
+            ['g'] = new Color32(74, 182, 62, 255),
+            ['y'] = new Color32(255, 214, 88, 255),
+            ['a'] = new Color32(224, 142, 42, 255),
+            ['b'] = new Color32(158, 86, 28, 255),
+            ['d'] = new Color32(118, 62, 22, 255),
         };
         string[] dropRaiz = {
-            "......kk........",
-            ".....kllk..kk...",
-            ".....klggkkllk..",
-            "......kggkggk...",
-            ".....kkhyykk....",
-            "....khyyyyak....",
-            "....khyyyyak....",
-            "...khyyayyyak...",
-            "...kyyabkayybk..",
-            "..kyyabk.kaybk..",
-            "..kyabk...kbbk..",
-            "..kbbk..kk.kk...",
-            "...kk..kyak.....",
-            ".......kbbk.....",
-            "........kk......",
+            "......kk.kk.....",
+            ".....khhkhhk....",
+            ".....kllkggk....",
+            "......kgggk.....",
+            ".....kkyyykk....",
+            "....khyyyyayk...",
+            "....khyyyyyak...",
+            "...khyyayyyyabk.",
+            "...kyyabkyyyabk.",
+            "...kyabk.kyyabk.",
+            "...kbbk..kbbabk.",
+            "....kk...kbbk...",
+            ".........kdk....",
+            "..........k.....",
+            "................",
             "................"
         };
         SalvarTexturaDeMapa(PastaPixelArt, "Drop_Raiz.png", dropRaiz, palDropRaiz, sobrescrever);

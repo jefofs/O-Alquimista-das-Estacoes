@@ -16,7 +16,8 @@ public class FendaElemental : MonoBehaviour
     [SerializeField] private float _fpsBase = 9f;
 
     [Header("Prefabs")]
-    [SerializeField] private GameObject _prefabSlime;
+    [UnityEngine.Serialization.FormerlySerializedAs("_prefabSlime")]
+    [SerializeField] private GameObject _prefabInimigo;
     [SerializeField] private GameObject _prefabDropEssencia;
     [SerializeField] private int _quantidadeDropEssencia = 2;
 
@@ -78,7 +79,7 @@ public class FendaElemental : MonoBehaviour
             }
         }
 
-        if (_prefabSlime == null) return;
+        if (_prefabInimigo == null) return;
 
         _cronometroSpawn += Time.deltaTime;
         if (_cronometroSpawn >= intervaloAtual)
@@ -110,7 +111,7 @@ public class FendaElemental : MonoBehaviour
         if (dir.sqrMagnitude < 0.01f) dir = Vector2.down;
         Vector3 posSpawn = transform.position + (Vector3)(dir * 1.15f);
 
-        GameObject slime = Instantiate(_prefabSlime, posSpawn, Quaternion.identity);
+        GameObject slime = Instantiate(_prefabInimigo, posSpawn, Quaternion.identity);
         InimigoElemental inimigo = slime.GetComponent<InimigoElemental>();
         if (inimigo != null)
         {

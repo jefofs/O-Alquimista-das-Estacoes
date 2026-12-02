@@ -1,25 +1,19 @@
 # Estado Atual — O Alquimista das Estações
 
 ## Onde Estamos
-- **Branch atual:** `feat/cinco-ilhas-estacoes` (aguardando autorização para push e PR para `main`).
-- **Build Settings (`EditorBuildSettings`):** 7 cenas habilitadas na ordem: `Menu`, `Ilha_01_Primavera`, `Ilha_02_Verao`, `Ilha_03_Outono`, `Ilha_04_Inverno`, `Ilha_05_Vulcanica`, `VitoriaFinal`.
-- **Novo Recurso Raiz:** `No_Raiz.png` (24x24), `Drop_Raiz.png` (16x16), `Ingrediente_Raiz.prefab` e `Recurso_Raiz.prefab` (`RecursoMineravel` + `SpawnerIngredientes`).
-- **HUD e Equipamentos:** `Canvas_Gameplay.prefab` e `HUDReceita.cs` atualizados com painel de 6 recursos (incluindo Raiz) e `GameManager`/`InventarioAlquimista` com ferramentas iniciais configuráveis por ilha.
-- **Cinco Ilhas Sazonais:**
-  - `Ilha_01_Primavera.unity` — Primavera (tutorial/progressão base -> `Ilha_02_Verao`).
-  - `Ilha_02_Verao.unity` — Verão (ponte leste, inicia com Picareta -> `Ilha_03_Outono`).
-  - `Ilha_03_Outono.unity` — Outono (ponte sul + braço leste, inicia com Picareta -> `Ilha_04_Inverno`).
-  - `Ilha_04_Inverno.unity` — Inverno (cidadela leste + ilhota sul, Picareta + Espada -> `Ilha_05_Vulcanica`).
-  - `Ilha_05_Vulcanica.unity` — Cratera Vulcânica (basalto `#666070`, lava laranja, `Tile_PontePedra`, Chefe Vulcânico 1.8x -> `VitoriaFinal`).
-
-## Ferramentas de Editor
-- `Assets/Editor/GeradorSpritesPixelArt.cs` — geração `FilterMode.Point` sem compressão para sprites, `No_Raiz`/`Drop_Raiz`, `Tile_PontePedra` e paletas das 4 estações.
-- `Assets/Editor/ConstrutorIlhas.cs` (`Alquimista/Construir Ilhas 2 a 5`) — constrói tilemaps, prefabs, receitas do `Caldeirao`, inimigos e Build Settings.
+- **Branch atual:** `feat/cinco-ilhas-estacoes` (Parte 1 concluída e commitada; aguardando Parte 2 para vincular sprites/inimigos/armadilhas nas cenas).
+- **Colisão Água/Lava Corrigida (Ilhas 1 a 5):** `Tile_ColisaoSolida.png` + `Tile_ColisaoAgua.asset` (`ColliderType.Grid`), `Tilemap_ColisaoAgua` reconstruído em `ConstrutorIlhas.CorrigirColisaoTodasIlhas()` (`CompositeCollider2D.GenerateGeometry()`, `shapeCount > 0` em todas as 5 cenas).
+- **Sprites Sazonais, Mecânicas e Raiz Refeita:**
+  - `No_Raiz.png` (24x24) e `Drop_Raiz.png` (16x16) redesenhados como montinho de terra com raízes enterradas e 3 brotos + gengibre dourado; `Recurso_Raiz.prefab`, `Ingrediente_Raiz.prefab` e `Canvas_Gameplay.prefab` atualizados.
+  - Gerados em `Assets/Sprites/PixelArt/`: recursos sazonais de Verão, Outono, Inverno e Vulcão (`Arvore_*`, `Arbusto_*`, `Rocha_*`, `Cristal_*`, `Decor_*`) e extras da Parte 2 (`Tile_PonteQuebrada`, `Tile_GeloEscorregadio`, `Geiser_*`).
+- **4 Novos Inimigos Sazonais + Projéteis:**
+  - Scripts: `ProjetilInimigo.cs`, `InimigoElemental.cs` (`ComportamentoInimigo`: `CorpoACorpo`, `InvestidaDash`, `ArqueiroProjetil`, `EspectroGelo`, `ChefeMagma`), `PlayerMovement.AplicarLentidao`, `PlayerVida.EstaInvencivel`, `FendaElemental._prefabInimigo`.
+  - Prefabs em `Assets/Prefabs/`: `Projetil_Osso`, `Projetil_BolaFogo`, `Inimigo_EscorpiaoSolar`, `Inimigo_EsqueletoArqueiro`, `Inimigo_EspectroGelo`, `Inimigo_GolemMagma_Chefe`.
 
 ## Validação Realizada
-- Recompilação limpa na Unity (`0` erros, `0` warnings).
-- Inspeção visual (`SceneView` e `GameView` com HUD) nas Ilhas 1 a 5 + Play Mode validado na `Ilha_02_Verao` e `Ilha_05_Vulcanica`.
+- Recompilação limpa (`0` erros, `0` warnings).
+- `CompositeCollider2D.shapeCount > 0` validado em Edit e Play Mode (`Ilha_01_Primavera` `shapeCount=40`, `Ilha_02_Verao` `shapeCount=8`, `BoxCast` bloqueado na borda e ponte livre).
+- Inspeção visual da nova Raiz, sprites sazonais e 4 inimigos.
 
-## Próximos Passos
-- Enviar `feat/cinco-ilhas-estacoes` via PR para `main` (após confirmação).
-- Playtest completo ponta a ponta (`Menu` -> Ilha 1 a 5 -> `VitoriaFinal`).
+## Próximos Passos (Parte 2)
+- Aplicar os sprites/prefabs sazonais e mecânicas extras (`Geiser`, `Tile_GeloEscorregadio`, `Tile_PonteQuebrada`) nas Ilhas 2 a 5 e abrir PR para `main`.

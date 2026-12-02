@@ -17,6 +17,10 @@ public class PlayerMovement : MonoBehaviour
     private Vector2 _direcaoInput;
     private float _multiplicadorVelocidade = 1f;
     private float _tempoFimBuffVelocidade;
+    private float _multiplicadorLentidao = 1f;
+    private float _tempoFimLentidao;
+    private Color _corOriginal = Color.white;
+    private bool _tinteGeloAtivo;
     private float _proximoRastroVelocidade;
     private float _cronometroWalk;
     private bool _usandoFrame1;
@@ -24,14 +28,16 @@ public class PlayerMovement : MonoBehaviour
     public Vector2 UltimaDirecao { get; private set; } = Vector2.down;
     public bool BuffVelocidadeAtivo => Time.time < _tempoFimBuffVelocidade;
     public float TempoRestanteBuffVelocidade => Mathf.Max(0f, _tempoFimBuffVelocidade - Time.time);
+    public bool EstaLento => Time.time < _tempoFimLentidao;
 
     private void Awake()
     {
         _rb = GetComponent<Rigidbody2D>();
         _spriteRenderer = GetComponent<SpriteRenderer>();
-        if (_spriteIdle == null && _spriteRenderer != null)
+        if (_spriteRenderer != null)
         {
-            _spriteIdle = _spriteRenderer.sprite;
+            _corOriginal = _spriteRenderer.color;
+            if (_spriteIdle == null) _spriteIdle = _spriteRenderer.sprite;
         }
     }
 
@@ -52,6 +58,12 @@ public class PlayerMovement : MonoBehaviour
             );
         }
 
+        if (Time.time >= _tempoFimLentidao)
+        {
+            _multiplicadorLentidao = 1f;
+        }
+        AtualizarTintLentidao();
+
         LerInput();
         AtualizarOrientacaoVisual();
         AtualizarAnimacaoFrames();
@@ -59,7 +71,31 @@ public class PlayerMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
-        _rb.linearVelocity = _direcaoInput * (_velocidade * _multiplicadorVelocidade);
+        _rb.linearVelocity = _direcaoInput * (_velocidade * _multiplicadorVelocidade * _multiplicadorLentidao);
+    }
+
+    public void AplicarLentidao(float multiplicador, float duracao)
+    {
+        _multiplicadorLentidao = Mathf.Clamp(multiplicador, 0.25f, 1f);
+        _tempoFimLentidao = Time.time + Mathf.Max(0.2f, duracao);
+        EfeitosVisuais2D.CriarBurstParticulas(transform.position, new Color(0.55f, 0.92f, 1f, 1f), 10, 2.0f);
+    }
+
+    private void AtualizarTintLentidao()
+    {
+        if (_spriteRenderer == null) return;
+        if (PlayerVida.Instance != null && PlayerVida.Instance.EstaInvencivel) return;
+
+        if (EstaLento)
+        {
+            _spriteRenderer.color = new Color(0.68f, 0.90f, 1f, 1f);
+            _tinteGeloAtivo = true;
+        }
+        else if (_tinteGeloAtivo)
+        {
+            _spriteRenderer.color = _corOriginal;
+            _tinteGeloAtivo = false;
+        }
     }
 
     public void AtivarVelocidadeExtra(float multiplicador, float duracao)

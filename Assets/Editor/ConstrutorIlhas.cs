@@ -12,7 +12,7 @@ using UnityEngine.UI;
 /// Construtor automatizado das Ilhas 2 a 5, tiles sazonais, recurso Raiz,
 /// HUD de 6 recursos e Build Settings completos.
 /// </summary>
-public static class ConstrutorIlhas
+public static partial class ConstrutorIlhas
 {
     private const string PastaTiles = "Assets/Sprites/PixelArt/Tiles";
     private const string PastaPixelArt = "Assets/Sprites/PixelArt";
@@ -414,6 +414,8 @@ public static class ConstrutorIlhas
             soSp.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        CorrigirColisaoAguaCenaAtual();
+
         EditorSceneManager.MarkSceneDirty(s);
         EditorSceneManager.SaveScene(s);
     }
@@ -735,7 +737,8 @@ public static class ConstrutorIlhas
         ConfigurarSpawner(cfg, prefabRecursoRaiz, containerRecursos);
         ConfigurarGameManager(cfg);
 
-        // 5. Garantir HUD 6 recursos sincronizada na cena
+        // 5. Garantir HUD 6 recursos sincronizada na cena e colisão água/lava reconstruída
+        CorrigirColisaoAguaCenaAtual();
         GameObject canvas = GameObject.Find("Canvas");
         if (canvas != null)
         {
