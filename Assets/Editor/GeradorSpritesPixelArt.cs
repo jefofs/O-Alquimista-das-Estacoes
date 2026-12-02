@@ -3,7 +3,7 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 
-public static class GeradorSpritesPixelArt
+public static partial class GeradorSpritesPixelArt
 {
     private const string PastaPixelArt = "Assets/Sprites/PixelArt";
     private const string PastaUI = "Assets/Sprites/UI";
@@ -31,6 +31,10 @@ public static class GeradorSpritesPixelArt
         GerarFendaAnimada32(sobrescrever);
         GerarDecoracoes(sobrescrever);
         GerarSpritesUI(sobrescrever);
+        GerarSpritesRaiz(sobrescrever);
+        GerarTilesSazonais(sobrescrever);
+        GerarSpritesSazonaisEInimigos(sobrescrever);
+        GerarPersonagensEInimigosAnimados(sobrescrever);
 
         AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
         ConfigurarImportacaoTodos();
@@ -45,7 +49,20 @@ public static class GeradorSpritesPixelArt
             string caminhoAsset = caminhoSistema.Replace("\\", "/");
             string nome = Path.GetFileNameWithoutExtension(caminhoAsset);
             float ppu = 16f;
-            if (nome.StartsWith("Alquimista_") || nome.StartsWith("Ferramenta_") || nome.StartsWith("Fenda_Elemental"))
+            if (nome.StartsWith("Alquimista_") ||
+                nome.StartsWith("Ferramenta_") ||
+                nome.StartsWith("Fenda_Elemental") ||
+                nome.StartsWith("No_") ||
+                nome.StartsWith("Arvore_") ||
+                nome.StartsWith("Rocha_") ||
+                nome.StartsWith("Cristal_") ||
+                nome.StartsWith("Inimigo_") ||
+                nome.StartsWith("Geiser_") ||
+                nome.StartsWith("Escorpiao_") ||
+                nome.StartsWith("Esqueleto_") ||
+                nome.StartsWith("Espectro_") ||
+                nome.StartsWith("GolemMagma_") ||
+                nome == "Slime_0" || nome == "Slime_1" || nome == "Slime_2")
             {
                 ppu = 24f;
             }
@@ -1009,5 +1026,374 @@ public static class GeradorSpritesPixelArt
             ".kk.kkkkkkkk.kk.","................","................","................"
         };
         SalvarTexturaDeMapa(PastaPixelArt, "Decor_Toco.png", toco, palToco, sobrescrever);
+    }
+
+    private static void GerarSpritesRaiz(bool sobrescrever)
+    {
+        // No_Raiz.png (24x24, PPU = 24) - montinho de terra com raízes enterradas e 3 brotos verde-dourados
+        var palNoRaiz = new Dictionary<char, Color32>
+        {
+            ['.'] = new Color32(0, 0, 0, 0),
+            ['k'] = new Color32(27, 21, 37, 255),
+            ['h'] = new Color32(232, 255, 148, 255),
+            ['l'] = new Color32(158, 230, 78, 255),
+            ['g'] = new Color32(75, 184, 64, 255),
+            ['y'] = new Color32(255, 210, 90, 255),
+            ['a'] = new Color32(217, 138, 46, 255),
+            ['b'] = new Color32(143, 82, 34, 255),
+            ['s'] = new Color32(110, 71, 43, 255),
+            ['d'] = new Color32(74, 46, 27, 255),
+        };
+        string[] noRaiz = {
+            "........................",
+            "...........kk...........",
+            "..........khhk..........",
+            ".....kk...klgk...kk.....",
+            "....khhk..klgk..khhk....",
+            "....klggk.kggk.kgglk....",
+            ".....kgggkkyykggggk.....",
+            "......kggkyyyykggk......",
+            ".......kkyyyyyykk.......",
+            "........khyyyyak........",
+            "......kkkyyaayykkk......",
+            ".....kbyyaakbkaaybk.....",
+            "....kbbak.kbbk.kabdk....",
+            "...kssskkkbbbbkkksssk...",
+            "..kssssddbbbbbbddssssk..",
+            ".ksssddddsbbbbbsdddsssk.",
+            ".kssddssddddddddssddssk.",
+            ".kddddddddddddddddddddk.",
+            "..kkkkkkkkkkkkkkkkkkkk..",
+            "........................",
+            "........................",
+            "........................",
+            "........................",
+            "........................"
+        };
+        SalvarTexturaDeMapa(PastaPixelArt, "No_Raiz.png", noRaiz, palNoRaiz, sobrescrever);
+
+        // Drop_Raiz.png (16x16, PPU = 16) - raiz mágica estilo gengibre/mandrágora dourada
+        var palDropRaiz = new Dictionary<char, Color32>
+        {
+            ['.'] = new Color32(0, 0, 0, 0),
+            ['k'] = new Color32(27, 21, 37, 255),
+            ['h'] = new Color32(228, 255, 146, 255),
+            ['l'] = new Color32(152, 230, 82, 255),
+            ['g'] = new Color32(74, 182, 62, 255),
+            ['y'] = new Color32(255, 214, 88, 255),
+            ['a'] = new Color32(224, 142, 42, 255),
+            ['b'] = new Color32(158, 86, 28, 255),
+            ['d'] = new Color32(118, 62, 22, 255),
+        };
+        string[] dropRaiz = {
+            "......kk.kk.....",
+            ".....khhkhhk....",
+            ".....kllkggk....",
+            "......kgggk.....",
+            ".....kkyyykk....",
+            "....khyyyyayk...",
+            "....khyyyyyak...",
+            "...khyyayyyyabk.",
+            "...kyyabkyyyabk.",
+            "...kyabk.kyyabk.",
+            "...kbbk..kbbabk.",
+            "....kk...kbbk...",
+            ".........kdk....",
+            "..........k.....",
+            "................",
+            "................"
+        };
+        SalvarTexturaDeMapa(PastaPixelArt, "Drop_Raiz.png", dropRaiz, palDropRaiz, sobrescrever);
+    }
+
+    private static void GerarTilesSazonais(bool sobrescrever)
+    {
+        // Tile_PontePedra.png (16x16, PPU = 16)
+        var palPontePedra = new Dictionary<char, Color32>
+        {
+            ['k'] = new Color32(54, 49, 64, 255),
+            ['h'] = new Color32(196, 189, 208, 255),
+            ['m'] = new Color32(156, 148, 166, 255),
+            ['s'] = new Color32(126, 118, 138, 255),
+            ['d'] = new Color32(91, 84, 102, 255),
+        };
+        string[] pontePedra = {
+            "kkkkkkkkkkkkkkkk",
+            "hhhhhhhhhhhhhhhh",
+            "mmmmmmmmmmmmmmmm",
+            "dddddddddddddddd",
+            "mhmmmkmmmmmmkmmm",
+            "msmsmkmsmmmskmss",
+            "msmsmkmsmmmsksss",
+            "dddddkddddddkddd",
+            "mmkmmmmmmkmmmmmm",
+            "mskmssmsskmssmss",
+            "dskddddddkdddddd",
+            "kkkkkkkkkkkkkkkk",
+            "dddddddddddddddd",
+            "mmmmmmmmmmmmmmmm",
+            "hhhhhhhhhhhhhhhh",
+            "kkkkkkkkkkkkkkkk"
+        };
+        SalvarTexturaDeMapa(PastaPixelArt, "Tile_PontePedra.png", pontePedra, palPontePedra, sobrescrever);
+
+        // --- VERAO ---
+        var palGramaVerao = new Dictionary<char, Color32>
+        {
+            ['g'] = new Color32(79, 168, 50, 255),
+            ['l'] = new Color32(99, 189, 62, 255),
+            ['h'] = new Color32(124, 214, 78, 255),
+        };
+        string[] gramaVerao = {
+            "gggglgggggglgggg",
+            "ggglhgggggglhggg",
+            "gggggggggggggggg",
+            "glggggggggggglgg",
+            "glggggggggggglgg",
+            "ggggggglhggggggg",
+            "ggggggglgggggggg",
+            "gglggggggggggggg",
+            "gggggggggggglggg",
+            "gggggggggggglhgg",
+            "gggglggggggggggg",
+            "ggglhggggggggggg",
+            "gggggggggglggggg",
+            "gggggggggglhgggg",
+            "glgggggggggggggg",
+            "gggggggggglggggg"
+        };
+        SalvarTexturaDeMapa(PastaPixelArt, "Tile_Grama_Verao.png", gramaVerao, palGramaVerao, sobrescrever);
+
+        var palAreiaVerao = new Dictionary<char, Color32>
+        {
+            ['a'] = new Color32(242, 210, 139, 255),
+            ['d'] = new Color32(227, 186, 104, 255),
+            ['h'] = new Color32(255, 228, 166, 255),
+        };
+        string[] areiaVerao = {
+            "aaaaahaaaaaaaaaa",
+            "aaadaaaaaaaahaaa",
+            "aaaaaaaaaaaaaaaa",
+            "aaaaaaaadaaaaaaa",
+            "aahaaaaaaaaaaaaa",
+            "aaaaaaaaaaaadaaa",
+            "aaaaadaaaaaaaaaa",
+            "aaaaaaaaaaahaaaa",
+            "aaaaaaaaaaaaaaaa",
+            "aaahaaaaaaadaaaa",
+            "aaaaaaaaaaaaaaaa",
+            "aaaaaaadaaaaaaaa",
+            "adaaaaaaaaaaaaha",
+            "aaaaaaaaaaaaaaaa",
+            "aaaaahaaaaaaadaa",
+            "aaaaaaaaaaaaaaaa"
+        };
+        SalvarTexturaDeMapa(PastaPixelArt, "Tile_Areia_Verao.png", areiaVerao, palAreiaVerao, sobrescrever);
+
+        var palCamVerao = new Dictionary<char, Color32>
+        {
+            ['c'] = new Color32(226, 197, 138, 255),
+            ['d'] = new Color32(204, 171, 108, 255),
+            ['h'] = new Color32(242, 222, 172, 255),
+        };
+        string[] camVerao = {
+            "ccccchcccccccccc",
+            "cccdccccccchcccc",
+            "cccccccccccccccc",
+            "ccccccccdccccccc",
+            "cchccccccccccdcc",
+            "cccccccccccccccc",
+            "cccccdcccccccccc",
+            "ccccccccccchcccc",
+            "cccccccccccccccc",
+            "ccchccccccdccccc",
+            "cccccccccccccccc",
+            "ccccccdccccccccc",
+            "cdcccccccccchccc",
+            "cccccccccccccccc",
+            "ccccchcccccdcccc",
+            "cccccccccccccccc"
+        };
+        SalvarTexturaDeMapa(PastaPixelArt, "Tile_Caminho_Verao.png", camVerao, palCamVerao, sobrescrever);
+
+        var palBordaVerao = new Dictionary<char, Color32>
+        {
+            ['t'] = new Color32(227, 186, 104, 255),
+            ['m'] = new Color32(198, 144, 72, 255),
+            ['d'] = new Color32(158, 104, 46, 255),
+            ['k'] = new Color32(118, 72, 32, 255),
+        };
+        string[] borda = {
+            "tttttttttttttttt",
+            "ttmtttttmttttmtt",
+            "mmmmmmmmmmmmmmmm",
+            "mmdmmmdmmmdmmmdm",
+            "dddddddddddddddd",
+            "ddkdddkdddkdddkd",
+            "dddddddddddddddd",
+            "dkdddkdddddkdddk",
+            "dddddddddddddddd",
+            "dddkdddkddddkddd",
+            "dddddddddddddddd",
+            "dkdddkdddkdddkdd",
+            "dddddddddddddddd",
+            "kkkkkkkkkkkkkkkk",
+            "kkkkkkkkkkkkkkkk",
+            "kkkkkkkkkkkkkkkk"
+        };
+        SalvarTexturaDeMapa(PastaPixelArt, "Tile_Borda_Verao.png", borda, palBordaVerao, sobrescrever);
+
+        var palAguaVerao = new Dictionary<char, Color32>
+        {
+            ['a'] = new Color32(42, 179, 214, 255),
+            ['m'] = new Color32(64, 201, 232, 255),
+            ['h'] = new Color32(155, 239, 255, 255),
+        };
+        string[] aguaPadrao = {
+            "aaaaaaaaaaaaaaaa",
+            "aammmmaaaaaaaaaa",
+            "aaahhaaaaaaaaaaa",
+            "aaaaaaaaaaaaaaaa",
+            "aaaaaaaaaammmmaa",
+            "aaaaaaaaaaahhaaa",
+            "aaaaaaaaaaaaaaaa",
+            "aaammmmaaaaaaaaa",
+            "aaaahhaaaaaaaaaa",
+            "aaaaaaaaaaaaaaaa",
+            "aaaaaaaaaaammmma",
+            "aaaaaaaaaaaahhaa",
+            "aaaaaaaaaaaaaaaa",
+            "ammmmaaaaaaaaaaa",
+            "aahhaaaaaaaaaaaa",
+            "aaaaaaaaaaaaaaaa"
+        };
+        SalvarTexturaDeMapa(PastaPixelArt, "Tile_Agua_Verao.png", aguaPadrao, palAguaVerao, sobrescrever);
+
+        // --- OUTONO ---
+        var palGramaOutono = new Dictionary<char, Color32>
+        {
+            ['g'] = new Color32(201, 138, 54, 255),
+            ['l'] = new Color32(219, 158, 68, 255),
+            ['h'] = new Color32(235, 182, 88, 255),
+        };
+        SalvarTexturaDeMapa(PastaPixelArt, "Tile_Grama_Outono.png", gramaVerao, palGramaOutono, sobrescrever);
+
+        var palFolhasOutono = new Dictionary<char, Color32>
+        {
+            ['a'] = new Color32(201, 138, 54, 255),
+            ['d'] = new Color32(224, 102, 42, 255),
+            ['h'] = new Color32(245, 188, 62, 255),
+        };
+        SalvarTexturaDeMapa(PastaPixelArt, "Tile_Folhas_Outono.png", areiaVerao, palFolhasOutono, sobrescrever);
+
+        var palCamOutono = new Dictionary<char, Color32>
+        {
+            ['c'] = new Color32(186, 139, 87, 255),
+            ['d'] = new Color32(158, 112, 66, 255),
+            ['h'] = new Color32(212, 166, 110, 255),
+        };
+        SalvarTexturaDeMapa(PastaPixelArt, "Tile_Caminho_Outono.png", camVerao, palCamOutono, sobrescrever);
+
+        var palBordaOutono = new Dictionary<char, Color32>
+        {
+            ['t'] = new Color32(184, 124, 52, 255),
+            ['m'] = new Color32(154, 98, 46, 255),
+            ['d'] = new Color32(124, 76, 36, 255),
+            ['k'] = new Color32(94, 56, 26, 255),
+        };
+        SalvarTexturaDeMapa(PastaPixelArt, "Tile_Borda_Outono.png", borda, palBordaOutono, sobrescrever);
+
+        var palAguaOutono = new Dictionary<char, Color32>
+        {
+            ['a'] = new Color32(55, 140, 163, 255),
+            ['m'] = new Color32(78, 166, 189, 255),
+            ['h'] = new Color32(150, 219, 235, 255),
+        };
+        SalvarTexturaDeMapa(PastaPixelArt, "Tile_Agua_Outono.png", aguaPadrao, palAguaOutono, sobrescrever);
+
+        // --- INVERNO ---
+        var palNeveInverno = new Dictionary<char, Color32>
+        {
+            ['g'] = new Color32(236, 245, 255, 255),
+            ['l'] = new Color32(218, 233, 250, 255),
+            ['h'] = new Color32(255, 255, 255, 255),
+        };
+        SalvarTexturaDeMapa(PastaPixelArt, "Tile_Neve_Inverno.png", gramaVerao, palNeveInverno, sobrescrever);
+
+        var palGeloInverno = new Dictionary<char, Color32>
+        {
+            ['a'] = new Color32(162, 218, 247, 255),
+            ['d'] = new Color32(132, 198, 238, 255),
+            ['h'] = new Color32(224, 246, 255, 255),
+        };
+        SalvarTexturaDeMapa(PastaPixelArt, "Tile_Gelo_Inverno.png", areiaVerao, palGeloInverno, sobrescrever);
+
+        var palCamInverno = new Dictionary<char, Color32>
+        {
+            ['c'] = new Color32(198, 216, 236, 255),
+            ['d'] = new Color32(172, 192, 218, 255),
+            ['h'] = new Color32(222, 236, 250, 255),
+        };
+        SalvarTexturaDeMapa(PastaPixelArt, "Tile_Caminho_Inverno.png", camVerao, palCamInverno, sobrescrever);
+
+        var palBordaInverno = new Dictionary<char, Color32>
+        {
+            ['t'] = new Color32(226, 240, 255, 255),
+            ['m'] = new Color32(140, 166, 198, 255),
+            ['d'] = new Color32(102, 128, 162, 255),
+            ['k'] = new Color32(72, 94, 128, 255),
+        };
+        SalvarTexturaDeMapa(PastaPixelArt, "Tile_Borda_Inverno.png", borda, palBordaInverno, sobrescrever);
+
+        var palAguaInverno = new Dictionary<char, Color32>
+        {
+            ['a'] = new Color32(46, 111, 163, 255),
+            ['m'] = new Color32(68, 139, 194, 255),
+            ['h'] = new Color32(155, 212, 255, 255),
+        };
+        SalvarTexturaDeMapa(PastaPixelArt, "Tile_Agua_Inverno.png", aguaPadrao, palAguaInverno, sobrescrever);
+
+        // --- VULCANICA ---
+        // Basalto ardósia médio legível (#666070) para excelente leitura do Player e recursos
+        var palBasaltoVulc = new Dictionary<char, Color32>
+        {
+            ['g'] = new Color32(102, 96, 112, 255),
+            ['l'] = new Color32(118, 111, 129, 255),
+            ['h'] = new Color32(134, 126, 146, 255),
+        };
+        SalvarTexturaDeMapa(PastaPixelArt, "Tile_Basalto_Vulcanica.png", gramaVerao, palBasaltoVulc, sobrescrever);
+
+        var palCinzaVulc = new Dictionary<char, Color32>
+        {
+            ['a'] = new Color32(114, 108, 124, 255),
+            ['d'] = new Color32(94, 88, 104, 255),
+            ['h'] = new Color32(255, 132, 56, 255),
+        };
+        SalvarTexturaDeMapa(PastaPixelArt, "Tile_Cinza_Vulcanica.png", areiaVerao, palCinzaVulc, sobrescrever);
+
+        var palCamVulc = new Dictionary<char, Color32>
+        {
+            ['c'] = new Color32(134, 126, 146, 255),
+            ['d'] = new Color32(112, 104, 124, 255),
+            ['h'] = new Color32(156, 148, 168, 255),
+        };
+        SalvarTexturaDeMapa(PastaPixelArt, "Tile_Caminho_Vulcanica.png", camVerao, palCamVulc, sobrescrever);
+
+        var palBordaVulc = new Dictionary<char, Color32>
+        {
+            ['t'] = new Color32(102, 96, 112, 255),
+            ['m'] = new Color32(84, 78, 94, 255),
+            ['d'] = new Color32(66, 61, 76, 255),
+            ['k'] = new Color32(218, 88, 36, 255),
+        };
+        SalvarTexturaDeMapa(PastaPixelArt, "Tile_Borda_Vulcanica.png", borda, palBordaVulc, sobrescrever);
+
+        var palLavaVulc = new Dictionary<char, Color32>
+        {
+            ['a'] = new Color32(255, 107, 26, 255),
+            ['m'] = new Color32(255, 156, 42, 255),
+            ['h'] = new Color32(255, 224, 88, 255),
+        };
+        SalvarTexturaDeMapa(PastaPixelArt, "Tile_Lava_Vulcanica.png", aguaPadrao, palLavaVulc, sobrescrever);
     }
 }

@@ -23,6 +23,7 @@ public class PlayerVida : MonoBehaviour
     public int VidaMaxima => _vidaMaxima;
     public bool EstaMorto => _vidaAtual <= 0;
     public bool EstaVidaCheia => _vidaAtual >= _vidaMaxima;
+    public bool EstaInvencivel => _invencivel;
 
     private void Awake()
     {

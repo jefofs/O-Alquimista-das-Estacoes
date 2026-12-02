@@ -1,29 +1,24 @@
-# Estado do Projeto — O Alquimista das Estações
+# Estado Atual — O Alquimista das Estações
 
-## Objetivo atual
-Finalizar o polimento visual, de sprites/animações, jogabilidade da Hotbar de 5 slots e redesign completo da interface pixel art na Ilha 1 (`Assets/Scenes/Ilha_01_Primavera.unity`) antes da replicação para as Ilhas 2 a 5.
+## Onde Estamos
+- **Branch atual:** `feat/cinco-ilhas-estacoes` (Reconstrução completa das 5 ilhas + polimento visual concluídos e commitados localmente).
+- **Pontes Naturais H/V e Quebradas (`PonteQuebrada.cs`, `ConstrutorIlhas.cs`):**
+  - Pontes inteiras usam tiles orientados (`Tile_PonteMadeira_H/V` nas Ilhas 2–4; `Tile_PontePedra_H/V` na Ilha 5) embutidos 1 tile nas margens de terra.
+  - `PonteQuebrada` suporta `OrientacaoPonte` (`Horizontal`/`Vertical`), exibindo apenas pontas quebradas nas margens com água visível no vão central até o reparo (`[E]`).
+  - `CorrigirColisaoAguaCenaAtual()` exclui apenas o vão da `PonteQuebrada` (com `Physics2D.SyncTransforms()`), mantendo água/lava 100% bloqueada ao redor (`shapeCount > 0`).
+- **Ilhas Sazonais, `TemaEstacao` e Anti-Sobreposição:**
+  - `Ilha_01_Primavera` ("Ilha 1/5 • Primavera"): layout tutorial preservado, slot 6 oculto na HUD, decorações sobrepostas limpas, animadores e sombras alinhados.
+  - `Ilha_02_Verao` ("Ilha 2/5 • Atol Solar"): `Flor Solar`, ponte quebrada H (`3` Madeiras, `2` Pedras), `Inimigo_EscorpiaoSolar`.
+  - `Ilha_03_Outono` ("Ilha 3/5 • Ruínas do Crepúsculo"): `Raiz Ancestral`, 1 ponte H + 1 ponte V, `Rocha_Outono`, `Inimigo_EsqueletoArqueiro`.
+  - `Ilha_04_Inverno` ("Ilha 4/5 • Arquipélago Glacial"): `Lótus Glacial`, pontes H/V + ponte quebrada V Sul (`4` Madeiras, `3` Pedras), `ZonaGelo`, `Inimigo_EspectroGelo`.
+  - `Ilha_05_Vulcanica` ("Ilha 5/5 • Caldeira Primordial"): `Enxofre`, pontes de pedra H/V, 5 `Geiser_Lava`, Fendas com `Inimigo_EsqueletoFogo`, Arena Boss com `Inimigo_GolemMagma_Chefe`.
+  - Grade/lista estrita aplicada: `>= 2.0` entre sólidos, `>= 2.5` do acampamento/pontes, `>= 1.2` da água, `>= 1.3` entre decorações, sombras alinhadas (`MissingShadows=0`) e `Global Light 2D` branca (`1.0`).
+  - `SpawnerIngredientes.cs`: atualizado com sprites/escalas por bioma, folga `_raioEspacoLivre = 1.9` e realinhamento de sombra.
 
-## Feito
-- **Iluminação 2D e Cores Corrigidas:**
-  - `Global Light 2D` validada em `#FFFFFF` (intensidade `1.0`) e tints escuros removidos de `DecoracoesIlha` e `RecursosIlha` (`Color.white`), preservando todos os sprites definitivos da equipe (`Arvore`, `Bancada`, `Caldeirao`, `Cristais`, `Rocha`).
-- **Sprites Reformulados e Fenda Animada (`GeradorSpritesPixelArt.cs`):**
-  - **Alquimista 32×32 (`PPU = 24`):** `Alquimista_Idle`, `Alquimista_Walk1`, `Alquimista_Walk2` com olhos 2×3 perfeitamente simétricos + brilho branco, chapéu pontudo com faixa dourada e alternância de frames no `PlayerMovement.cs`.
-  - **Ferramentas 24×24 (`PPU = 24`):** `Ferramenta_Picareta` e `Ferramenta_Espada` redesenhadas em diagonal limpa com contorno escuro, encaixadas na mão do Player.
-  - **Fenda Elemental Animada (6 frames 32×32, `PPU = 24`):** `Fenda_Elemental_0..5` tocando em loop contínuo no `FendaElemental.cs` (9 FPS, acelerando para 1.65× antes do spawn de Slime ou durante a Fervura Final).
-  - **12 Sprites de UI Pixel Art em `Assets/Sprites/UI/`** (`FilterMode.Point`, 9-slice): `UI_PainelMadeira`, `UI_SlotNormal`, `UI_SlotSelecionado`, `UI_BotaoNormal`, `UI_BotaoHover`, `UI_CoracaoCheio`, `UI_CoracaoVazio`, `UI_IconePocaoVida`, `UI_IconeElixirVel`, `UI_IconeCadeado`, `UI_BarraFundo`, `UI_BarraPreenchimento` (`46/46` texturas PixelArt+UI validadas em `FilterMode.Point`).
-- **Hotbar de 5 Slots + Exploração (`HotbarAlquimista.cs`, `PlayerAcoes.cs`, `ArbustoFrutas.cs`):**
-  - 5 slots selecionáveis via `1`–`5`, Scroll do Mouse ou clique (`Picareta`, `Espada`, `Fruta`, `Poção de Vida`, `Elixir de Velocidade`), segurando o item equipado na mão e exigindo equipar a ferramenta correta para Cristais/Fendas (mantendo atalhos rápidos `F` e `Q`).
-  - `_tempoRegeneracao` em `ArbustoFrutas.cs` ajustado para `42f` segundos e **6 Arbustos de Frutas** distribuídos entre Bosque Oeste (2), Pedreira Norte (1), Península Leste (2) e Vale Sul (1).
-- **Redesign Completo da HUD e Painéis Modais (`HUDReceita.cs`, `Canvas_Gameplay.prefab`):**
-  - Topo esquerdo: 5 Corações pixel art com pulso + painel compacto de recursos com ícones e números.
-  - Topo direito: Cartão de Missão Alquímica (`Ilha 1/5 • Primavera`, etapa atual, ícones + contadores e barra de progresso pixel art).
-  - Base central: Hotbar de 5 slots + rótulo do item + faixa de avisos; base direita: controles compactos sem sobreposição.
-  - `PainelBancada` (com ícones nos custos), `PainelPausa`, `PainelVitoria` e `PainelDerrota` estilizados com `UI_PainelMadeira` e `UI_BotaoNormal`/`Hover`.
-- Validado em Play Mode via `Game View` e Console (`0` erros, `0` warnings).
+## Validação Realizada
+- `script recompile` e `console status`: `0` erros, `0` warnings.
+- Auditoria nas 5 cenas: Build Settings `[0..6]` ativo, `Tilemap_ColisaoAgua` verificado célula a célula nas pontes quebradas das Ilhas 2 e 4, `0` sobreposições nas Ilhas 2–5 e `0` decorações sobrepostas ou na água nas 5 ilhas.
+- Inspeção visual em Scene View (Ilhas 2–5 + close-ups das pontes/arena) e Play Mode HUD (Ilhas 1 e 2).
 
-## Próximo passo
-- Enviar branch `feat/visual-ilha-forager`, abrir/integrar PR na `main` e criar as Ilhas 2 a 5 (`Verão`, `Outono`, `Inverno`, `Ilha Final`).
-
-## Decisões tomadas
-- **UI Pixel Art Coesa:** Padrão 9-slice (`UI_PainelMadeira`, `UI_Slot*`, `UI_Botao*`) em `Canvas_Gameplay.prefab` reutilizável nas 5 ilhas.
-- **Equipar faz diferença:** Ferramenta/consumível ativo na Hotbar define o comportamento de Clique/Espaço, com dicas claras na HUD.
+## Próximos Passos
+- Aguardar confirmação do usuário para `git push -u origin feat/cinco-ilhas-estacoes` e abertura do PR para `main`.

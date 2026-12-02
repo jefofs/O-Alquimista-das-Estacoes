@@ -13,16 +13,29 @@ public class Caldeirao : MonoBehaviour
     [Header("Estação")]
     [SerializeField] private string _nomeEstacao = "Ilha 1/5 • Primavera";
 
-    [Header("Etapa 1 — Base Herbal")]
-    [SerializeField] private int _metaEtapa1Frutas = 4;
-    [SerializeField] private int _metaEtapa1Madeiras = 4;
+    [Header("Etapa 1")]
+    [SerializeField] private string _tituloEtapa1 = "Etapa 1/3 — Base Herbal";
+    [SerializeField] private TipoIngrediente _e1TipoA = TipoIngrediente.Fruta;
+    [SerializeField] private int _e1MetaA = 4;
+    [SerializeField] private bool _e1TemB = true;
+    [SerializeField] private TipoIngrediente _e1TipoB = TipoIngrediente.Madeira;
+    [SerializeField] private int _e1MetaB = 4;
 
-    [Header("Etapa 2 — Catalisador Mineral")]
-    [SerializeField] private int _metaEtapa2Cristais = 4;
-    [SerializeField] private int _metaEtapa2Pedras = 3;
+    [Header("Etapa 2")]
+    [SerializeField] private string _tituloEtapa2 = "Etapa 2/3 — Catalisador Mineral";
+    [SerializeField] private TipoIngrediente _e2TipoA = TipoIngrediente.Cristal;
+    [SerializeField] private int _e2MetaA = 4;
+    [SerializeField] private bool _e2TemB = true;
+    [SerializeField] private TipoIngrediente _e2TipoB = TipoIngrediente.Pedra;
+    [SerializeField] private int _e2MetaB = 3;
 
-    [Header("Etapa 3 — Essência da Estação")]
-    [SerializeField] private int _metaEtapa3Essencias = 4;
+    [Header("Etapa 3")]
+    [SerializeField] private string _tituloEtapa3 = "Etapa 3/3 — Essência da Estação";
+    [SerializeField] private TipoIngrediente _e3TipoA = TipoIngrediente.Essencia;
+    [SerializeField] private int _e3MetaA = 4;
+    [SerializeField] private bool _e3TemB = false;
+    [SerializeField] private TipoIngrediente _e3TipoB = TipoIngrediente.Fruta;
+    [SerializeField] private int _e3MetaB = 0;
 
     [Header("Ritual de Fervura Final")]
     [SerializeField] private float _duracaoFervura = 15f;
@@ -34,11 +47,12 @@ public class Caldeirao : MonoBehaviour
     [SerializeField] private ParticleSystem _particulasBolhas;
 
     private int _etapaAtual = 1; // 1, 2, 3 (4 = Fervura/Concluída)
-    private int _e1Frutas;
-    private int _e1Madeiras;
-    private int _e2Cristais;
-    private int _e2Pedras;
-    private int _e3Essencias;
+    private int _e1AtualA;
+    private int _e1AtualB;
+    private int _e2AtualA;
+    private int _e2AtualB;
+    private int _e3AtualA;
+    private int _e3AtualB;
 
     private bool _emFervuraFinal;
     private float _tempoRestanteFervura;
@@ -62,9 +76,9 @@ public class Caldeirao : MonoBehaviour
         if (_emFervuraFinal) return $"Fervura Final... {Mathf.CeilToInt(_tempoRestanteFervura)}s";
         return _etapaAtual switch
         {
-            1 => "Etapa 1/3 — Base Herbal",
-            2 => "Etapa 2/3 — Catalisador Mineral",
-            _ => "Etapa 3/3 — Essência da Estação"
+            1 => _tituloEtapa1,
+            2 => _tituloEtapa2,
+            _ => _tituloEtapa3
         };
     }
 
@@ -75,9 +89,9 @@ public class Caldeirao : MonoBehaviour
 
         return _etapaAtual switch
         {
-            1 => Mathf.Clamp01((float)(_e1Frutas + _e1Madeiras) / Mathf.Max(1, _metaEtapa1Frutas + _metaEtapa1Madeiras)),
-            2 => Mathf.Clamp01((float)(_e2Cristais + _e2Pedras) / Mathf.Max(1, _metaEtapa2Cristais + _metaEtapa2Pedras)),
-            _ => Mathf.Clamp01((float)_e3Essencias / Mathf.Max(1, _metaEtapa3Essencias))
+            1 => Mathf.Clamp01((float)(_e1AtualA + (_e1TemB ? _e1AtualB : 0)) / Mathf.Max(1, _e1MetaA + (_e1TemB ? _e1MetaB : 0))),
+            2 => Mathf.Clamp01((float)(_e2AtualA + (_e2TemB ? _e2AtualB : 0)) / Mathf.Max(1, _e2MetaA + (_e2TemB ? _e2MetaB : 0))),
+            _ => Mathf.Clamp01((float)(_e3AtualA + (_e3TemB ? _e3AtualB : 0)) / Mathf.Max(1, _e3MetaA + (_e3TemB ? _e3MetaB : 0)))
         };
     }
 
@@ -85,18 +99,18 @@ public class Caldeirao : MonoBehaviour
     {
         if (_etapaAtual == 1)
         {
-            tipoA = TipoIngrediente.Fruta; atualA = _e1Frutas; metaA = _metaEtapa1Frutas;
-            temB = true; tipoB = TipoIngrediente.Madeira; atualB = _e1Madeiras; metaB = _metaEtapa1Madeiras;
+            tipoA = _e1TipoA; atualA = _e1AtualA; metaA = _e1MetaA;
+            temB = _e1TemB; tipoB = _e1TipoB; atualB = _e1AtualB; metaB = _e1MetaB;
         }
         else if (_etapaAtual == 2)
         {
-            tipoA = TipoIngrediente.Cristal; atualA = _e2Cristais; metaA = _metaEtapa2Cristais;
-            temB = true; tipoB = TipoIngrediente.Pedra; atualB = _e2Pedras; metaB = _metaEtapa2Pedras;
+            tipoA = _e2TipoA; atualA = _e2AtualA; metaA = _e2MetaA;
+            temB = _e2TemB; tipoB = _e2TipoB; atualB = _e2AtualB; metaB = _e2MetaB;
         }
         else
         {
-            tipoA = TipoIngrediente.Essencia; atualA = _e3Essencias; metaA = _metaEtapa3Essencias;
-            temB = false; tipoB = TipoIngrediente.Fruta; atualB = 0; metaB = 0;
+            tipoA = _e3TipoA; atualA = _e3AtualA; metaA = _e3MetaA;
+            temB = _e3TemB; tipoB = _e3TipoB; atualB = _e3AtualB; metaB = _e3MetaB;
         }
     }
 
@@ -148,10 +162,18 @@ public class Caldeirao : MonoBehaviour
 
         return _etapaAtual switch
         {
-            1 => $"Etapa 1/3 — Base Herbal: Frutas {_e1Frutas}/{_metaEtapa1Frutas} | Madeira {_e1Madeiras}/{_metaEtapa1Madeiras}",
-            2 => $"Etapa 2/3 — Catalisador Mineral: Cristais {_e2Cristais}/{_metaEtapa2Cristais} | Pedra {_e2Pedras}/{_metaEtapa2Pedras}",
-            _ => $"Etapa 3/3 — Essência da Estação: Essência {_e3Essencias}/{_metaEtapa3Essencias}"
+            1 => $"{_tituloEtapa1}: {FormatarProgresso(_e1TipoA, _e1AtualA, _e1MetaA, _e1TemB, _e1TipoB, _e1AtualB, _e1MetaB)}",
+            2 => $"{_tituloEtapa2}: {FormatarProgresso(_e2TipoA, _e2AtualA, _e2MetaA, _e2TemB, _e2TipoB, _e2AtualB, _e2MetaB)}",
+            _ => $"{_tituloEtapa3}: {FormatarProgresso(_e3TipoA, _e3AtualA, _e3MetaA, _e3TemB, _e3TipoB, _e3AtualB, _e3MetaB)}"
         };
+    }
+
+    private static string FormatarProgresso(TipoIngrediente tipoA, int atualA, int metaA, bool temB, TipoIngrediente tipoB, int atualB, int metaB)
+    {
+        string nomeA = TemaEstacao.ObterNomeIngrediente(tipoA);
+        if (!temB || metaB <= 0) return $"{nomeA} {atualA}/{metaA}";
+        string nomeB = TemaEstacao.ObterNomeIngrediente(tipoB);
+        return $"{nomeA} {atualA}/{metaA} | {nomeB} {atualB}/{metaB}";
     }
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -171,16 +193,20 @@ public class Caldeirao : MonoBehaviour
 
         if (_etapaAtual == 1)
         {
-            entregouAlgo |= EntregarItem(inventario, TipoIngrediente.Fruta, _metaEtapa1Frutas, ref _e1Frutas);
-            entregouAlgo |= EntregarItem(inventario, TipoIngrediente.Madeira, _metaEtapa1Madeiras, ref _e1Madeiras);
+            entregouAlgo |= EntregarItem(inventario, _e1TipoA, _e1MetaA, ref _e1AtualA);
+            if (_e1TemB)
+            {
+                entregouAlgo |= EntregarItem(inventario, _e1TipoB, _e1MetaB, ref _e1AtualB);
+            }
 
-            if (entregouAlgo && _e1Frutas >= _metaEtapa1Frutas && _e1Madeiras >= _metaEtapa1Madeiras)
+            bool concluiu1 = _e1AtualA >= _e1MetaA && (!_e1TemB || _e1AtualB >= _e1MetaB);
+            if (entregouAlgo && concluiu1)
             {
                 _etapaAtual = 2;
                 AtualizarCorBolhas(new Color(0.20f, 0.92f, 0.48f, 0.95f), new Color(0.45f, 1f, 0.65f, 0.95f), 10f);
                 EfeitosVisuais2D.CriarBurstParticulas(transform.position + Vector3.up * 0.35f, new Color(0.25f, 0.95f, 0.55f, 1f), 20, 3.2f);
                 EfeitosVisuais2D.CriarTextoFlutuante(transform.position + Vector3.up * 0.5f, "Etapa 1 Concluída!", new Color(0.45f, 1f, 0.62f, 1f));
-                RecursoMineravel.EmitirAviso("Base Herbal pronta! Etapa 2: Catalisador Mineral (4 Cristais, 3 Pedras).");
+                RecursoMineravel.EmitirAviso($"Etapa 1 concluída! {_tituloEtapa2}: {FormatarRequisitos(_e2TipoA, _e2MetaA, _e2TemB, _e2TipoB, _e2MetaB)}.");
                 AcionarFeedbackVisual(new Color(0.75f, 1f, 0.80f, 1f), 1.18f, false);
                 OnReceitaAlterada?.Invoke();
                 return;
@@ -188,16 +214,20 @@ public class Caldeirao : MonoBehaviour
         }
         else if (_etapaAtual == 2)
         {
-            entregouAlgo |= EntregarItem(inventario, TipoIngrediente.Cristal, _metaEtapa2Cristais, ref _e2Cristais);
-            entregouAlgo |= EntregarItem(inventario, TipoIngrediente.Pedra, _metaEtapa2Pedras, ref _e2Pedras);
+            entregouAlgo |= EntregarItem(inventario, _e2TipoA, _e2MetaA, ref _e2AtualA);
+            if (_e2TemB)
+            {
+                entregouAlgo |= EntregarItem(inventario, _e2TipoB, _e2MetaB, ref _e2AtualB);
+            }
 
-            if (entregouAlgo && _e2Cristais >= _metaEtapa2Cristais && _e2Pedras >= _metaEtapa2Pedras)
+            bool concluiu2 = _e2AtualA >= _e2MetaA && (!_e2TemB || _e2AtualB >= _e2MetaB);
+            if (entregouAlgo && concluiu2)
             {
                 _etapaAtual = 3;
                 AtualizarCorBolhas(new Color(0.22f, 0.88f, 1f, 0.95f), new Color(0.65f, 0.98f, 1f, 0.95f), 13f);
                 EfeitosVisuais2D.CriarBurstParticulas(transform.position + Vector3.up * 0.35f, new Color(0.28f, 0.92f, 1f, 1f), 22, 3.3f);
                 EfeitosVisuais2D.CriarTextoFlutuante(transform.position + Vector3.up * 0.5f, "Etapa 2 Concluída!", new Color(0.35f, 0.95f, 1f, 1f));
-                RecursoMineravel.EmitirAviso("Catalisador Mineral pronto! Etapa 3: traga 4 Essências Elementais!");
+                RecursoMineravel.EmitirAviso($"Etapa 2 concluída! {_tituloEtapa3}: {FormatarRequisitos(_e3TipoA, _e3MetaA, _e3TemB, _e3TipoB, _e3MetaB)}!");
                 AcionarFeedbackVisual(new Color(0.72f, 0.96f, 1f, 1f), 1.20f, false);
                 OnReceitaAlterada?.Invoke();
                 return;
@@ -205,9 +235,14 @@ public class Caldeirao : MonoBehaviour
         }
         else if (_etapaAtual == 3)
         {
-            entregouAlgo |= EntregarItem(inventario, TipoIngrediente.Essencia, _metaEtapa3Essencias, ref _e3Essencias);
+            entregouAlgo |= EntregarItem(inventario, _e3TipoA, _e3MetaA, ref _e3AtualA);
+            if (_e3TemB)
+            {
+                entregouAlgo |= EntregarItem(inventario, _e3TipoB, _e3MetaB, ref _e3AtualB);
+            }
 
-            if (entregouAlgo && _e3Essencias >= _metaEtapa3Essencias)
+            bool concluiu3 = _e3AtualA >= _e3MetaA && (!_e3TemB || _e3AtualB >= _e3MetaB);
+            if (entregouAlgo && concluiu3)
             {
                 IniciarFervuraFinal();
                 return;
@@ -220,6 +255,14 @@ public class Caldeirao : MonoBehaviour
         EfeitosVisuais2D.CriarBurstParticulas(transform.position + Vector3.up * 0.35f, new Color(1f, 0.85f, 0.30f, 1f), 14, 2.8f);
         EfeitosVisuais2D.CriarTextoFlutuante(transform.position + Vector3.up * 0.45f, "Entregue!", new Color(0.85f, 1f, 0.55f, 1f));
         OnReceitaAlterada?.Invoke();
+    }
+
+    private static string FormatarRequisitos(TipoIngrediente tipoA, int metaA, bool temB, TipoIngrediente tipoB, int metaB)
+    {
+        string nomeA = TemaEstacao.ObterNomeIngrediente(tipoA);
+        if (!temB || metaB <= 0) return $"{metaA} {nomeA}";
+        string nomeB = TemaEstacao.ObterNomeIngrediente(tipoB);
+        return $"{metaA} {nomeA}, {metaB} {nomeB}";
     }
 
     private bool EntregarItem(InventarioAlquimista inv, TipoIngrediente tipo, int meta, ref int entregueAtual)

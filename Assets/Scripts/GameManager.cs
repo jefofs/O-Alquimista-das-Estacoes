@@ -20,6 +20,10 @@ public class GameManager : MonoBehaviour
     [SerializeField] private string _nomeCenaMenu = "Menu";
     [SerializeField] private string _nomeCenaVitoriaFinal = "VitoriaFinal";
 
+    [Header("Equipamento Inicial da Fase")]
+    [SerializeField] private bool _iniciarComPicareta;
+    [SerializeField] private bool _iniciarComEspada;
+
     [Header("Painéis de UI")]
     [SerializeField] private GameObject _painelVitoria;
     [SerializeField] private GameObject _painelDerrota;
@@ -62,10 +66,25 @@ public class GameManager : MonoBehaviour
         _estaPausado = false;
         EstadoAtual = EstadoJogo.Jogando;
         ResolverReferenciasUI();
+        AplicarEquipamentoInicialDaFase();
 
         if (_painelVitoria != null) _painelVitoria.SetActive(false);
         if (_painelDerrota != null) _painelDerrota.SetActive(false);
         if (_painelPausa != null) _painelPausa.SetActive(false);
+    }
+
+    private void AplicarEquipamentoInicialDaFase()
+    {
+        if (!_iniciarComPicareta && !_iniciarComEspada) return;
+
+        if (InventarioAlquimista.Instance != null)
+        {
+            InventarioAlquimista.Instance.AplicarEquipamentoInicialDaFase(_iniciarComPicareta, _iniciarComEspada);
+        }
+        else if (HotbarAlquimista.Instance != null)
+        {
+            HotbarAlquimista.Instance.SelecionarSlot(0);
+        }
     }
 
     private void Update()

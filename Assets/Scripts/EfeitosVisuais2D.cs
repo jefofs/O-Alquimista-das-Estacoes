@@ -53,6 +53,13 @@ public static class EfeitosVisuais2D
         ps.Play();
     }
 
+    public static void CriarTextoIngredienteFlutuante(Vector3 posicao, TipoIngrediente tipo, int quantidade)
+    {
+        string nome = TemaEstacao.ObterNomeIngrediente(tipo);
+        Color cor = TemaEstacao.ObterCorIngrediente(tipo);
+        CriarTextoFlutuante(posicao, $"+{quantidade} {nome}", cor);
+    }
+
     public static void CriarTextoFlutuante(Vector3 posicao, string mensagem, Color cor)
     {
         GameObject go = new GameObject("TextoFlutuante2D");
