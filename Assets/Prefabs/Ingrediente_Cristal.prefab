@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 6420009353420675628}
   - component: {fileID: 4375369105483775700}
   - component: {fileID: 1708272303850842684}
+  - component: {fileID: 1645914400122589978}
   m_Layer: 0
   m_Name: Ingrediente_Cristal
   m_TagString: Untagged
@@ -145,3 +146,18 @@ MonoBehaviour:
   _valor: 1
   _amplitudeFlutuacao: 0.12
   _frequenciaFlutuacao: 3
+--- !u!114 &1645914400122589978
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4602626572628224515}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6fe18eeb69c794045b2896d9287e21d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OrdenacaoProfundidade
+  _objetoEstatico: 0
+  _offsetY: -0.25
+  _offsetOrdem: 2

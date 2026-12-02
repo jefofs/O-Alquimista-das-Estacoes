@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 870056560434126312}
   - component: {fileID: 7997200339686890862}
   - component: {fileID: 1212118661151474607}
+  - component: {fileID: 5874413326341861629}
   m_Layer: 0
   m_Name: Ingrediente_Fruta
   m_TagString: Untagged
@@ -145,3 +146,18 @@ MonoBehaviour:
   _valor: 1
   _amplitudeFlutuacao: 0.12
   _frequenciaFlutuacao: 3
+--- !u!114 &5874413326341861629
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7873411584294609781}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6fe18eeb69c794045b2896d9287e21d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OrdenacaoProfundidade
+  _objetoEstatico: 0
+  _offsetY: -0.25
+  _offsetOrdem: 2

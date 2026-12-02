@@ -24,6 +24,7 @@ public class PlayerAcoes : MonoBehaviour
 
     private PlayerMovement _playerMovement;
     private PlayerVida _playerVida;
+    private SpriteRenderer _srPlayer;
     private SpriteRenderer _srFerramenta;
     private float _proximoAtaquePermitido;
     private bool _emSwing;
@@ -33,6 +34,7 @@ public class PlayerAcoes : MonoBehaviour
     {
         _playerMovement = GetComponent<PlayerMovement>();
         _playerVida = GetComponent<PlayerVida>();
+        _srPlayer = GetComponent<SpriteRenderer>();
         if (_visualFerramenta == null)
         {
             Transform filho = transform.Find("VisualFerramenta");
@@ -66,6 +68,11 @@ public class PlayerAcoes : MonoBehaviour
 
         AtualizarPromptProximidade();
         AtualizarPosicaoFerramentaIdle();
+
+        if (_srFerramenta != null && _srPlayer != null)
+        {
+            _srFerramenta.sortingOrder = _srPlayer.sortingOrder + 1;
+        }
 
         Keyboard teclado = Keyboard.current;
         Mouse mouse = Mouse.current;

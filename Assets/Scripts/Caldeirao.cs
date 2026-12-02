@@ -16,9 +16,10 @@ public class Caldeirao : MonoBehaviour
     [SerializeField] private int _metaRaizes = 0;
 
     [Header("Feedback Visual")]
-    [SerializeField] private Color _corEntrega = new Color(0.75f, 0.45f, 1f, 1f);
-    [SerializeField] private Color _corCompleta = new Color(1f, 0.85f, 0.25f, 1f);
+    [SerializeField] private Color _corEntrega = new Color(0.88f, 0.72f, 1f, 1f);
+    [SerializeField] private Color _corCompleta = new Color(1f, 0.94f, 0.55f, 1f);
     [SerializeField] private float _duracaoPulso = 0.35f;
+    [SerializeField] private ParticleSystem _particulasBolhas;
 
     private int _frutasEntregues;
     private int _cristaisEntregues;
@@ -112,13 +113,17 @@ public class Caldeirao : MonoBehaviour
 
         if (_receitaConcluida)
         {
-            AcionarFeedbackVisual(_corCompleta, 1.3f, true);
+            AcionarFeedbackVisual(_corCompleta, 1.25f, true);
+            EfeitosVisuais2D.CriarBurstParticulas(transform.position + Vector3.up * 0.35f, new Color(1f, 0.88f, 0.25f, 1f), 26, 3.6f);
+            EfeitosVisuais2D.CriarTextoFlutuante(transform.position + Vector3.up * 0.5f, "Receita Completa!", new Color(1f, 0.92f, 0.32f, 1f));
             Debug.Log("RECEITA COMPLETA! Ilha purificada!");
             OnReceitaCompleta?.Invoke();
         }
         else
         {
-            AcionarFeedbackVisual(_corEntrega, 1.18f, false);
+            AcionarFeedbackVisual(_corEntrega, 1.14f, false);
+            EfeitosVisuais2D.CriarBurstParticulas(transform.position + Vector3.up * 0.35f, new Color(1f, 0.85f, 0.30f, 1f), 14, 2.8f);
+            EfeitosVisuais2D.CriarTextoFlutuante(transform.position + Vector3.up * 0.45f, "Entregue!", new Color(0.82f, 1f, 0.55f, 1f));
         }
     }
 

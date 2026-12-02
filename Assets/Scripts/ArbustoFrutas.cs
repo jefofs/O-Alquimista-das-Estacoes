@@ -1,14 +1,17 @@
 using UnityEngine;
 
-[RequireComponent(typeof(CircleCollider2D))]
+[RequireComponent(typeof(CircleCollider2D), typeof(SpriteRenderer))]
 public class ArbustoFrutas : MonoBehaviour, IInteragivel
 {
     [SerializeField] private GameObject _prefabFruta;
+    [SerializeField] private Sprite _spriteComFrutas;
+    [SerializeField] private Sprite _spriteVazio;
     [SerializeField] private Transform _indicadorFrutas;
     [SerializeField] private float _tempoRegeneracao = 8f;
     [SerializeField] private int _minFrutas = 1;
     [SerializeField] private int _maxFrutas = 2;
 
+    private SpriteRenderer _spriteRenderer;
     private bool _comFrutas = true;
     private float _cronometroRegeneracao;
 
@@ -16,6 +19,7 @@ public class ArbustoFrutas : MonoBehaviour, IInteragivel
 
     private void Awake()
     {
+        _spriteRenderer = GetComponent<SpriteRenderer>();
         if (_indicadorFrutas == null)
         {
             Transform filho = transform.Find("IndicadorFrutas");
@@ -50,6 +54,9 @@ public class ArbustoFrutas : MonoBehaviour, IInteragivel
         _cronometroRegeneracao = 0f;
         AtualizarVisual();
 
+        EfeitosVisuais2D.CriarBurstParticulas(transform.position, new Color(0.95f, 0.25f, 0.42f, 1f), 8, 2.2f);
+        EfeitosVisuais2D.CriarBurstParticulas(transform.position, new Color(0.32f, 0.78f, 0.34f, 1f), 6, 1.9f);
+
         int quantidade = Random.Range(_minFrutas, _maxFrutas + 1);
         if (_prefabFruta != null)
         {
@@ -57,13 +64,14 @@ public class ArbustoFrutas : MonoBehaviour, IInteragivel
             {
                 Vector2 direcaoDrop = Random.insideUnitCircle.normalized;
                 if (direcaoDrop.sqrMagnitude < 0.01f) direcaoDrop = Vector2.down;
-                Vector3 posDrop = transform.position + (Vector3)(direcaoDrop * Random.Range(0.85f, 1.25f));
+                Vector3 posDrop = transform.position + (Vector3)(direcaoDrop * Random.Range(0.75f, 1.15f));
                 Instantiate(_prefabFruta, posDrop, Quaternion.identity);
             }
         }
         else if (InventarioAlquimista.Instance != null)
         {
             InventarioAlquimista.Instance.Adicionar(TipoIngrediente.Fruta, quantidade);
+            EfeitosVisuais2D.CriarTextoFlutuante(transform.position, $"+{quantidade} Fruta", new Color(1f, 0.45f, 0.58f, 1f));
         }
     }
 
@@ -74,9 +82,22 @@ public class ArbustoFrutas : MonoBehaviour, IInteragivel
 
     private void AtualizarVisual()
     {
+        if (_spriteRenderer != null)
+        {
+            if (_comFrutas && _spriteComFrutas != null)
+            {
+                _spriteRenderer.sprite = _spriteComFrutas;
+            }
+            else if (!_comFrutas && _spriteVazio != null)
+            {
+                _spriteRenderer.sprite = _spriteVazio;
+            }
+        }
+
         if (_indicadorFrutas != null)
         {
-            _indicadorFrutas.gameObject.SetActive(_comFrutas);
+            bool usarIndicadorLegado = _spriteComFrutas == null || _spriteVazio == null;
+            _indicadorFrutas.gameObject.SetActive(usarIndicadorLegado && _comFrutas);
         }
     }
 }

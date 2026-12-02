@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 8134179369317777663}
   - component: {fileID: 1833261442061363792}
   - component: {fileID: 7581080088965326157}
+  - component: {fileID: 4145231408594431584}
   m_Layer: 0
   m_Name: Ingrediente_Madeira
   m_TagString: Untagged
@@ -145,3 +146,18 @@ MonoBehaviour:
   _valor: 1
   _amplitudeFlutuacao: 0.12
   _frequenciaFlutuacao: 3
+--- !u!114 &4145231408594431584
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5633860475992595860}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6fe18eeb69c794045b2896d9287e21d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OrdenacaoProfundidade
+  _objetoEstatico: 0
+  _offsetY: -0.25
+  _offsetOrdem: 2

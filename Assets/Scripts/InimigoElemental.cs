@@ -133,6 +133,10 @@ public class InimigoElemental : MonoBehaviour
         _rb.linearVelocity = dirKnock * _forcaKnockback;
         _tempoFimKnockback = Time.time + 0.18f;
 
+        Color corParticula = new Color(1f, 0.42f, 0.18f, 1f);
+        EfeitosVisuais2D.CriarBurstParticulas(transform.position, corParticula, _vidaAtual <= 0 ? 16 : 8, _vidaAtual <= 0 ? 3.2f : 2.3f);
+        EfeitosVisuais2D.CriarTextoFlutuante(transform.position, $"-{Mathf.Max(1, dano)}", new Color(1f, 0.82f, 0.3f, 1f));
+
         if (_vidaAtual <= 0)
         {
             if (_prefabDrop != null)

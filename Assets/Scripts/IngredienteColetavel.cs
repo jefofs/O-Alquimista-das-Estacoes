@@ -5,8 +5,8 @@ public class IngredienteColetavel : MonoBehaviour
 {
     [SerializeField] private TipoIngrediente _tipo = TipoIngrediente.Fruta;
     [SerializeField] private int _valor = 1;
-    [SerializeField] private float _amplitudeFlutuacao = 0.12f;
-    [SerializeField] private float _frequenciaFlutuacao = 3f;
+    [SerializeField] private float _amplitudeFlutuacao = 0.10f;
+    [SerializeField] private float _frequenciaFlutuacao = 3.2f;
 
     private Vector3 _posicaoBase;
     private float _faseAleatoria;
@@ -41,7 +41,39 @@ public class IngredienteColetavel : MonoBehaviour
         {
             _coletado = true;
             inventario.Adicionar(_tipo, _valor);
+
+            Color corFeedback = ObterCorFeedback(_tipo);
+            string nomeItem = ObterNomeFeedback(_tipo);
+            EfeitosVisuais2D.CriarBurstParticulas(transform.position, corFeedback, 7, 2.0f);
+            EfeitosVisuais2D.CriarTextoFlutuante(transform.position, $"+{_valor} {nomeItem}", corFeedback);
+
             Destroy(gameObject);
         }
+    }
+
+    private static string ObterNomeFeedback(TipoIngrediente tipo)
+    {
+        return tipo switch
+        {
+            TipoIngrediente.Fruta => "Fruta",
+            TipoIngrediente.Cristal => "Cristal",
+            TipoIngrediente.Raiz => "Raiz",
+            TipoIngrediente.Madeira => "Madeira",
+            TipoIngrediente.Pedra => "Pedra",
+            _ => "Item"
+        };
+    }
+
+    private static Color ObterCorFeedback(TipoIngrediente tipo)
+    {
+        return tipo switch
+        {
+            TipoIngrediente.Fruta => new Color(1f, 0.42f, 0.56f, 1f),
+            TipoIngrediente.Cristal => new Color(0.32f, 0.96f, 1f, 1f),
+            TipoIngrediente.Raiz => new Color(0.95f, 0.78f, 0.35f, 1f),
+            TipoIngrediente.Madeira => new Color(0.90f, 0.64f, 0.36f, 1f),
+            TipoIngrediente.Pedra => new Color(0.84f, 0.88f, 0.94f, 1f),
+            _ => Color.white
+        };
     }
 }
