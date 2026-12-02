@@ -178,7 +178,7 @@ MonoBehaviour:
   _raioDeteccao: 6
   _tempoRecargaAtaque: 1.2
   _forcaKnockback: 4
-  _prefabDrop: {fileID: 7873411584294609781, guid: b1629e55d3a556043830d81d858c8826, type: 3}
+  _prefabDrop: {fileID: 270336401173777085, guid: 38a5906934977c1438c2a686396133fa, type: 3}
 --- !u!114 &4646206903822989507
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -144,9 +144,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bfde3df13d6906745a69054977eb591b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Caldeirao
-  _metaFrutas: 3
-  _metaCristais: 2
-  _metaRaizes: 0
+  _metaEtapa1Frutas: 4
+  _metaEtapa1Madeiras: 4
+  _metaEtapa2Cristais: 4
+  _metaEtapa2Pedras: 3
+  _metaEtapa3Essencias: 4
+  _duracaoFervura: 15
   _corEntrega: {r: 0.75, g: 0.45, b: 1, a: 1}
   _corCompleta: {r: 1, g: 0.85, b: 0.25, a: 1}
   _duracaoPulso: 0.35

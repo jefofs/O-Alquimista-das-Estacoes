@@ -10,10 +10,19 @@ public class Caldeirao : MonoBehaviour
     public static event Action OnReceitaAlterada;
     public static event Action OnReceitaCompleta;
 
-    [Header("Receita da Ilha")]
-    [SerializeField] private int _metaFrutas = 3;
-    [SerializeField] private int _metaCristais = 2;
-    [SerializeField] private int _metaRaizes = 0;
+    [Header("Etapa 1 — Base Herbal")]
+    [SerializeField] private int _metaEtapa1Frutas = 4;
+    [SerializeField] private int _metaEtapa1Madeiras = 4;
+
+    [Header("Etapa 2 — Catalisador Mineral")]
+    [SerializeField] private int _metaEtapa2Cristais = 4;
+    [SerializeField] private int _metaEtapa2Pedras = 3;
+
+    [Header("Etapa 3 — Essência da Estação")]
+    [SerializeField] private int _metaEtapa3Essencias = 4;
+
+    [Header("Ritual de Fervura Final")]
+    [SerializeField] private float _duracaoFervura = 15f;
 
     [Header("Feedback Visual")]
     [SerializeField] private Color _corEntrega = new Color(0.88f, 0.72f, 1f, 1f);
@@ -21,9 +30,15 @@ public class Caldeirao : MonoBehaviour
     [SerializeField] private float _duracaoPulso = 0.35f;
     [SerializeField] private ParticleSystem _particulasBolhas;
 
-    private int _frutasEntregues;
-    private int _cristaisEntregues;
-    private int _raizesEntregues;
+    private int _etapaAtual = 1; // 1, 2, 3 (4 = Fervura/Concluída)
+    private int _e1Frutas;
+    private int _e1Madeiras;
+    private int _e2Cristais;
+    private int _e2Pedras;
+    private int _e3Essencias;
+
+    private bool _emFervuraFinal;
+    private float _tempoRestanteFervura;
     private bool _receitaConcluida;
 
     private SpriteRenderer _spriteRenderer;
@@ -31,36 +46,69 @@ public class Caldeirao : MonoBehaviour
     private Vector3 _escalaOriginal;
     private Coroutine _rotinaFeedback;
 
-    public int FrutasEntregues => _frutasEntregues;
-    public int MetaFrutas => _metaFrutas;
-    public int CristaisEntregues => _cristaisEntregues;
-    public int MetaCristais => _metaCristais;
-    public int RaizesEntregues => _raizesEntregues;
-    public int MetaRaizes => _metaRaizes;
+    public int EtapaAtual => _etapaAtual;
+    public bool EmFervuraFinal => _emFervuraFinal;
+    public float TempoRestanteFervura => _tempoRestanteFervura;
+    public float DuracaoFervura => _duracaoFervura;
     public bool ReceitaConcluida => _receitaConcluida;
 
     private void Awake()
     {
         Instance = this;
         _spriteRenderer = GetComponent<SpriteRenderer>();
-        if (_spriteRenderer != null)
-        {
-            _corOriginal = _spriteRenderer.color;
-        }
+        if (_spriteRenderer != null) _corOriginal = _spriteRenderer.color;
         _escalaOriginal = transform.localScale;
+        if (_particulasBolhas == null)
+        {
+            _particulasBolhas = GetComponentInChildren<ParticleSystem>();
+        }
     }
 
     private void OnDestroy()
     {
-        if (Instance == this)
+        if (Instance == this) Instance = null;
+    }
+
+    private void Update()
+    {
+        if (!_emFervuraFinal || _receitaConcluida) return;
+
+        _tempoRestanteFervura = Mathf.Max(0f, _tempoRestanteFervura - Time.deltaTime);
+
+        // Pulso dourado suave durante a fervura final
+        float pulso = 1f + (Mathf.Sin(Time.time * 8f) * 0.06f);
+        transform.localScale = _escalaOriginal * pulso;
+
+        if (_tempoRestanteFervura <= 0f)
         {
-            Instance = null;
+            FinalizarPurificacao();
         }
+    }
+
+    public string ObterTextoEtapaHUD()
+    {
+        if (_receitaConcluida)
+        {
+            return "Receita Completa! Ilha Purificada!";
+        }
+
+        if (_emFervuraFinal)
+        {
+            int seg = Mathf.CeilToInt(_tempoRestanteFervura);
+            return $"FERVURA FINAL -> Purificando a Ilha... {seg}s";
+        }
+
+        return _etapaAtual switch
+        {
+            1 => $"Etapa 1/3 — Base Herbal: Frutas {_e1Frutas}/{_metaEtapa1Frutas} | Madeira {_e1Madeiras}/{_metaEtapa1Madeiras}",
+            2 => $"Etapa 2/3 — Catalisador Mineral: Cristais {_e2Cristais}/{_metaEtapa2Cristais} | Pedra {_e2Pedras}/{_metaEtapa2Pedras}",
+            _ => $"Etapa 3/3 — Essência da Estação: Essência {_e3Essencias}/{_metaEtapa3Essencias}"
+        };
     }
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (_receitaConcluida) return;
+        if (_receitaConcluida || _emFervuraFinal) return;
 
         bool ehPlayer = other.CompareTag("Player") || other.GetComponent<PlayerMovement>() != null;
         if (!ehPlayer) return;
@@ -73,83 +121,115 @@ public class Caldeirao : MonoBehaviour
 
         bool entregouAlgo = false;
 
-        int faltaFrutas = Mathf.Max(0, _metaFrutas - _frutasEntregues);
-        if (faltaFrutas > 0)
+        if (_etapaAtual == 1)
         {
-            int entregue = inventario.ConsumirAte(TipoIngrediente.Fruta, faltaFrutas);
-            if (entregue > 0)
+            entregouAlgo |= EntregarItem(inventario, TipoIngrediente.Fruta, _metaEtapa1Frutas, ref _e1Frutas);
+            entregouAlgo |= EntregarItem(inventario, TipoIngrediente.Madeira, _metaEtapa1Madeiras, ref _e1Madeiras);
+
+            if (entregouAlgo && _e1Frutas >= _metaEtapa1Frutas && _e1Madeiras >= _metaEtapa1Madeiras)
             {
-                _frutasEntregues += entregue;
-                entregouAlgo = true;
+                _etapaAtual = 2;
+                AtualizarCorBolhas(new Color(0.20f, 0.92f, 0.48f, 0.95f), new Color(0.45f, 1f, 0.65f, 0.95f), 10f);
+                EfeitosVisuais2D.CriarBurstParticulas(transform.position + Vector3.up * 0.35f, new Color(0.25f, 0.95f, 0.55f, 1f), 20, 3.2f);
+                EfeitosVisuais2D.CriarTextoFlutuante(transform.position + Vector3.up * 0.5f, "Etapa 1 Concluída!", new Color(0.45f, 1f, 0.62f, 1f));
+                RecursoMineravel.EmitirAviso("Base Herbal pronta! Etapa 2: Catalisador Mineral (4 Cristais, 3 Pedras).");
+                AcionarFeedbackVisual(new Color(0.75f, 1f, 0.80f, 1f), 1.18f, false);
+                OnReceitaAlterada?.Invoke();
+                return;
             }
         }
-
-        int faltaCristais = Mathf.Max(0, _metaCristais - _cristaisEntregues);
-        if (faltaCristais > 0)
+        else if (_etapaAtual == 2)
         {
-            int entregue = inventario.ConsumirAte(TipoIngrediente.Cristal, faltaCristais);
-            if (entregue > 0)
+            entregouAlgo |= EntregarItem(inventario, TipoIngrediente.Cristal, _metaEtapa2Cristais, ref _e2Cristais);
+            entregouAlgo |= EntregarItem(inventario, TipoIngrediente.Pedra, _metaEtapa2Pedras, ref _e2Pedras);
+
+            if (entregouAlgo && _e2Cristais >= _metaEtapa2Cristais && _e2Pedras >= _metaEtapa2Pedras)
             {
-                _cristaisEntregues += entregue;
-                entregouAlgo = true;
+                _etapaAtual = 3;
+                AtualizarCorBolhas(new Color(0.22f, 0.88f, 1f, 0.95f), new Color(0.65f, 0.98f, 1f, 0.95f), 13f);
+                EfeitosVisuais2D.CriarBurstParticulas(transform.position + Vector3.up * 0.35f, new Color(0.28f, 0.92f, 1f, 1f), 22, 3.3f);
+                EfeitosVisuais2D.CriarTextoFlutuante(transform.position + Vector3.up * 0.5f, "Etapa 2 Concluída!", new Color(0.35f, 0.95f, 1f, 1f));
+                RecursoMineravel.EmitirAviso("Catalisador Mineral pronto! Etapa 3: traga 4 Essências Elementais!");
+                AcionarFeedbackVisual(new Color(0.72f, 0.96f, 1f, 1f), 1.20f, false);
+                OnReceitaAlterada?.Invoke();
+                return;
             }
         }
-
-        int faltaRaizes = Mathf.Max(0, _metaRaizes - _raizesEntregues);
-        if (faltaRaizes > 0)
+        else if (_etapaAtual == 3)
         {
-            int entregue = inventario.ConsumirAte(TipoIngrediente.Raiz, faltaRaizes);
-            if (entregue > 0)
+            entregouAlgo |= EntregarItem(inventario, TipoIngrediente.Essencia, _metaEtapa3Essencias, ref _e3Essencias);
+
+            if (entregouAlgo && _e3Essencias >= _metaEtapa3Essencias)
             {
-                _raizesEntregues += entregue;
-                entregouAlgo = true;
+                IniciarFervuraFinal();
+                return;
             }
         }
 
         if (!entregouAlgo) return;
 
-        VerificarConclusao();
+        AcionarFeedbackVisual(_corEntrega, 1.14f, false);
+        EfeitosVisuais2D.CriarBurstParticulas(transform.position + Vector3.up * 0.35f, new Color(1f, 0.85f, 0.30f, 1f), 14, 2.8f);
+        EfeitosVisuais2D.CriarTextoFlutuante(transform.position + Vector3.up * 0.45f, "Entregue!", new Color(0.85f, 1f, 0.55f, 1f));
         OnReceitaAlterada?.Invoke();
-
-        if (_receitaConcluida)
-        {
-            AcionarFeedbackVisual(_corCompleta, 1.25f, true);
-            EfeitosVisuais2D.CriarBurstParticulas(transform.position + Vector3.up * 0.35f, new Color(1f, 0.88f, 0.25f, 1f), 26, 3.6f);
-            EfeitosVisuais2D.CriarTextoFlutuante(transform.position + Vector3.up * 0.5f, "Receita Completa!", new Color(1f, 0.92f, 0.32f, 1f));
-            Debug.Log("RECEITA COMPLETA! Ilha purificada!");
-            OnReceitaCompleta?.Invoke();
-        }
-        else
-        {
-            AcionarFeedbackVisual(_corEntrega, 1.14f, false);
-            EfeitosVisuais2D.CriarBurstParticulas(transform.position + Vector3.up * 0.35f, new Color(1f, 0.85f, 0.30f, 1f), 14, 2.8f);
-            EfeitosVisuais2D.CriarTextoFlutuante(transform.position + Vector3.up * 0.45f, "Entregue!", new Color(0.82f, 1f, 0.55f, 1f));
-        }
     }
 
-    private void VerificarConclusao()
+    private bool EntregarItem(InventarioAlquimista inv, TipoIngrediente tipo, int meta, ref int entregueAtual)
     {
-        _receitaConcluida =
-            _frutasEntregues >= _metaFrutas &&
-            _cristaisEntregues >= _metaCristais &&
-            _raizesEntregues >= _metaRaizes;
+        int falta = Mathf.Max(0, meta - entregueAtual);
+        if (falta <= 0) return false;
+
+        int qtd = inv.ConsumirAte(tipo, falta);
+        if (qtd > 0)
+        {
+            entregueAtual += qtd;
+            return true;
+        }
+        return false;
+    }
+
+    private void IniciarFervuraFinal()
+    {
+        _emFervuraFinal = true;
+        _tempoRestanteFervura = _duracaoFervura;
+        AtualizarCorBolhas(new Color(1f, 0.86f, 0.22f, 1f), new Color(1f, 0.96f, 0.65f, 1f), 22f);
+
+        if (_spriteRenderer != null) _spriteRenderer.color = _corCompleta;
+        EfeitosVisuais2D.CriarBurstParticulas(transform.position + Vector3.up * 0.35f, new Color(1f, 0.88f, 0.25f, 1f), 28, 3.8f);
+        EfeitosVisuais2D.CriarTextoFlutuante(transform.position + Vector3.up * 0.55f, "FERVURA FINAL!", new Color(1f, 0.92f, 0.32f, 1f));
+        RecursoMineravel.EmitirAviso($"Ritual iniciado! Resista por {Mathf.CeilToInt(_duracaoFervura)}s enquanto a ilha é purificada!");
+        OnReceitaAlterada?.Invoke();
+    }
+
+    private void FinalizarPurificacao()
+    {
+        _emFervuraFinal = false;
+        _receitaConcluida = true;
+        transform.localScale = _escalaOriginal;
+        EfeitosVisuais2D.CriarBurstParticulas(transform.position + Vector3.up * 0.35f, new Color(1f, 0.92f, 0.32f, 1f), 32, 4.2f);
+        Debug.Log("RECEITA COMPLETA! Ilha purificada!");
+        OnReceitaAlterada?.Invoke();
+        OnReceitaCompleta?.Invoke();
+    }
+
+    private void AtualizarCorBolhas(Color corA, Color corB, float taxaEmissao)
+    {
+        if (_particulasBolhas == null) return;
+        var main = _particulasBolhas.main;
+        main.startColor = new ParticleSystem.MinMaxGradient(corA, corB);
+        var emission = _particulasBolhas.emission;
+        emission.rateOverTime = taxaEmissao;
     }
 
     private void AcionarFeedbackVisual(Color corAlvo, float multiplicadorEscala, bool manterCorFinal)
     {
-        if (_rotinaFeedback != null)
-        {
-            StopCoroutine(_rotinaFeedback);
-        }
+        if (_rotinaFeedback != null) StopCoroutine(_rotinaFeedback);
         _rotinaFeedback = StartCoroutine(RotinaPulso(corAlvo, multiplicadorEscala, manterCorFinal));
     }
 
     private IEnumerator RotinaPulso(Color corAlvo, float multiplicadorEscala, bool manterCorFinal)
     {
-        if (_spriteRenderer != null)
-        {
-            _spriteRenderer.color = corAlvo;
-        }
+        if (_spriteRenderer != null) _spriteRenderer.color = corAlvo;
 
         Vector3 escalaPico = _escalaOriginal * multiplicadorEscala;
         float metade = _duracaoPulso * 0.5f;

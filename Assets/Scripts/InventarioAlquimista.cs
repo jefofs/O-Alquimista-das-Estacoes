@@ -7,14 +7,24 @@ public class InventarioAlquimista : MonoBehaviour
     public static event Action OnInventarioAlterado;
     public static event Action OnFerramentaAlterada;
 
+    [Header("Ingredientes e Materiais")]
     [SerializeField] private int _frutas;
     [SerializeField] private int _cristais;
     [SerializeField] private int _raizes;
     [SerializeField] private int _madeiras;
     [SerializeField] private int _pedras;
+    [SerializeField] private int _essencias;
+
+    [Header("Ferramentas e Poções")]
     [SerializeField] private bool _temPicareta;
+    [SerializeField] private bool _temEspada;
+    [SerializeField] private int _pocoesVida;
+    [SerializeField] private int _pocoesVelocidade;
 
     public bool TemPicareta => _temPicareta;
+    public bool TemEspada => _temEspada;
+    public int PocoesVida => _pocoesVida;
+    public int PocoesVelocidade => _pocoesVelocidade;
 
     private void Awake()
     {
@@ -43,9 +53,52 @@ public class InventarioAlquimista : MonoBehaviour
         OnInventarioAlterado?.Invoke();
     }
 
-    public bool TemRecursos(int madeira, int pedra)
+    public void DesbloquearEspada()
     {
-        return _madeiras >= madeira && _pedras >= pedra;
+        if (_temEspada) return;
+
+        _temEspada = true;
+        OnFerramentaAlterada?.Invoke();
+        OnInventarioAlterado?.Invoke();
+    }
+
+    public void AdicionarPocaoVida(int quantidade = 1)
+    {
+        if (quantidade <= 0) return;
+        _pocoesVida += quantidade;
+        OnInventarioAlterado?.Invoke();
+    }
+
+    public void AdicionarPocaoVelocidade(int quantidade = 1)
+    {
+        if (quantidade <= 0) return;
+        _pocoesVelocidade += quantidade;
+        OnInventarioAlterado?.Invoke();
+    }
+
+    public bool ConsumirPocaoVida()
+    {
+        if (_pocoesVida <= 0) return false;
+        _pocoesVida--;
+        OnInventarioAlterado?.Invoke();
+        return true;
+    }
+
+    public bool ConsumirPocaoVelocidade()
+    {
+        if (_pocoesVelocidade <= 0) return false;
+        _pocoesVelocidade--;
+        OnInventarioAlterado?.Invoke();
+        return true;
+    }
+
+    public bool TemRecursos(int madeira, int pedra, int cristal = 0, int fruta = 0, int essencia = 0)
+    {
+        return _madeiras >= madeira &&
+               _pedras >= pedra &&
+               _cristais >= cristal &&
+               _frutas >= fruta &&
+               _essencias >= essencia;
     }
 
     public bool TentarConsumir(TipoIngrediente tipo, int quantidade)
@@ -82,6 +135,7 @@ public class InventarioAlquimista : MonoBehaviour
             TipoIngrediente.Raiz => _raizes,
             TipoIngrediente.Madeira => _madeiras,
             TipoIngrediente.Pedra => _pedras,
+            TipoIngrediente.Essencia => _essencias,
             _ => 0
         };
     }
@@ -130,6 +184,9 @@ public class InventarioAlquimista : MonoBehaviour
                 break;
             case TipoIngrediente.Pedra:
                 _pedras = v;
+                break;
+            case TipoIngrediente.Essencia:
+                _essencias = v;
                 break;
         }
     }

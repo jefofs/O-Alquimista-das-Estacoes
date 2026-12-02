@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -62,7 +63,7 @@ public static class EfeitosVisuais2D
         canvas.sortingOrder = 8000;
 
         RectTransform rtCanvas = go.GetComponent<RectTransform>();
-        rtCanvas.sizeDelta = new Vector2(260f, 50f);
+        rtCanvas.sizeDelta = new Vector2(280f, 50f);
         rtCanvas.localScale = Vector3.one * 0.012f;
 
         GameObject txtGo = new GameObject("Texto");
@@ -95,6 +96,14 @@ public static class EfeitosVisuais2D
         comp.Inicializar(txt);
     }
 
+    public static void IniciarAnimacaoSurgimento(GameObject alvo, float escalaInicial, float escalaOvershoot, float duracao, Color corParticula)
+    {
+        if (alvo == null) return;
+        AnimacaoSurgimento2D anim = alvo.GetComponent<AnimacaoSurgimento2D>();
+        if (anim == null) anim = alvo.AddComponent<AnimacaoSurgimento2D>();
+        anim.Iniciar(escalaInicial, escalaOvershoot, duracao, corParticula);
+    }
+
     private static Material ObterMaterialParticula()
     {
         if (_materialParticula != null) return _materialParticula;
@@ -103,6 +112,51 @@ public static class EfeitosVisuais2D
         if (shader == null) shader = Shader.Find("Sprites/Default");
         _materialParticula = new Material(shader);
         return _materialParticula;
+    }
+}
+
+public class AnimacaoSurgimento2D : MonoBehaviour
+{
+    public void Iniciar(float escalaInicial, float escalaOvershoot, float duracao, Color corParticula)
+    {
+        StopAllCoroutines();
+        StartCoroutine(RotinaSurgir(escalaInicial, escalaOvershoot, duracao, corParticula));
+    }
+
+    private IEnumerator RotinaSurgir(float escalaInicial, float escalaOvershoot, float duracao, Color corParticula)
+    {
+        Vector3 escalaFinal = transform.localScale;
+        AnimacaoProcedural2D animProc = GetComponent<AnimacaoProcedural2D>();
+        bool estavaAtivo = animProc != null && animProc.enabled;
+        if (animProc != null) animProc.enabled = false;
+
+        EfeitosVisuais2D.CriarBurstParticulas(transform.position, corParticula, 12, 2.2f);
+
+        float tPico = duracao * 0.72f;
+        float tAssentar = duracao * 0.28f;
+        float t = 0f;
+
+        while (t < tPico)
+        {
+            t += Time.deltaTime;
+            float p = Mathf.Clamp01(t / tPico);
+            float f = Mathf.Lerp(escalaInicial, escalaOvershoot, p);
+            transform.localScale = escalaFinal * f;
+            yield return null;
+        }
+
+        t = 0f;
+        while (t < tAssentar)
+        {
+            t += Time.deltaTime;
+            float p = Mathf.Clamp01(t / tAssentar);
+            float f = Mathf.Lerp(escalaOvershoot, 1f, p);
+            transform.localScale = escalaFinal * f;
+            yield return null;
+        }
+
+        transform.localScale = escalaFinal;
+        if (animProc != null && estavaAtivo) animProc.enabled = true;
     }
 }
 

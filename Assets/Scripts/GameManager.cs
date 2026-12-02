@@ -75,6 +75,11 @@ public class GameManager : MonoBehaviour
         Keyboard teclado = Keyboard.current;
         if (teclado != null && teclado.escapeKey.wasPressedThisFrame)
         {
+            if (BancadaCraft.PainelAberto)
+            {
+                BancadaCraft.FecharPainelAtivo();
+                return;
+            }
             AlternarPausa();
         }
     }

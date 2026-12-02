@@ -4,5 +4,6 @@ public enum TipoIngrediente
     Cristal,
     Raiz,
     Madeira,
-    Pedra
+    Pedra,
+    Essencia
 }
