@@ -11,9 +11,9 @@
   - `Assets/Audio/Music/*` ajustado para `Streaming`; `Assets/Audio/SFX/*` ajustado para `DecompressOnLoad`, `preloadAudioData = true` e `forceToMono = true`.
   - Criado `SFXManager.cs` (`DontDestroyOnLoad` + `SFXManager.prefab`) com 9 SFX retrô gerados via `GeradorSFXComplementares.cs` (`sfx_coleta`, `sfx_minerar`, `sfx_inimigo_hit`, `sfx_cura`, `sfx_craft_ponte`, `sfx_caldeirao`, `sfx_botao`, `sfx_vitoria`, `sfx_derrota`) conectados nos scripts de gameplay e UI.
   - Adicionado `MusicManager` em `Menu.unity` e `VitoriaFinal.unity` (`trilha-sonora-OADE.ogg`, volume `0.45`).
-  - Atualizados `TextoInstrucoes` (`Menu.unity`) com todos os controles e `TextoCreditos` (`VitoriaFinal.unity`) com créditos finais (Equipe e Arte/Programação: `Ruan Gouveia` e `Jeferson`; Áudio/Trilhas: `Jeferson`).
+  - Atualizados `TextoInstrucoes` (`Menu.unity`) com todos os controles e `TextoCreditos` (`VitoriaFinal.unity`) com créditos finais (Equipe e Arte/Programação: `Ruan Gouveia` e `Jeferson F. S.`; Áudio/Trilhas: `Jeferson F. S.`).
 - **Padronização Visual Pixel Art (Menu, Como Jogar e Vitória Final):**
-  - Criado `Assets/Editor/GeradorUIEstacoes.cs`: gera `UI_MenuFaixa_Primavera..Inverno.png` (`80x180`, `FilterMode.Point`, sem compressão) e monta dioramas pixel art com árvores, arbustos, cristais, nós sazonais, inimigos, Alquimista e Caldeirão nas 4 faixas do `Menu.unity`.
+  - Criado `Assets/Editor/GeradorUIEstacoes.cs`: gera `UI_MenuFaixa_Primavera..Inverno.png` (`80x180`, `FilterMode.Point`, sem compressão) — com predominância de areia dourada no Verão — e monta dioramas pixel art afastados das bordas da água nas 4 faixas do `Menu.unity`.
   - Aplicado padrão visual da gameplay (`UI_PainelMadeira` 9-slice, `UI_BotaoNormal`/`UI_BotaoHover` com `SpriteSwap`, `LegacyRuntime` Bold + `Shadow`/`Outline`) no `Menu`, `PainelControles` (com interior escuro opaco sem transparência indesejada) e `VitoriaFinal`.
 
 ## Validação Realizada

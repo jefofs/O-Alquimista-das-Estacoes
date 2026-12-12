@@ -460,11 +460,11 @@ public static class GeradorSFXComplementares
         txt.text =
             "CRÉDITOS\n\n" +
             "Equipe:\n" +
-            "• Ruan Gouveia e Jeferson\n\n" +
+            "• Ruan Gouveia e Jeferson F. S.\n\n" +
             "Arte e Programação:\n" +
-            "• Ruan Gouveia e Jeferson\n\n" +
+            "• Ruan Gouveia e Jeferson F. S.\n\n" +
             "Áudio e Trilhas:\n" +
-            "• Jeferson";
+            "• Jeferson F. S.";
 
         txt.resizeTextForBestFit = true;
         txt.resizeTextMinSize = 15;

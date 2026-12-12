@@ -65,20 +65,20 @@ public static class GeradorUIEstacoes
             CaminhoDetalhe = new Color32(168, 128, 76, 255)
         });
 
-        // 2. Verao
+        // 2. Verao (predominancia de areia dourada + pequeno oasis verde tropical)
         SalvarFaixaEstacao("UI_MenuFaixa_Verao.png", 202, new PaletaFaixa
         {
             AguaBase = new Color32(42, 179, 214, 255),
             AguaOnda = new Color32(126, 224, 246, 255),
-            SoloBase = new Color32(84, 172, 56, 255),
-            SoloClaro = new Color32(114, 202, 74, 255),
-            SoloEscuro = new Color32(66, 142, 44, 255),
-            BordaCosta = new Color32(238, 204, 124, 255),
-            PenhascoClaro = new Color32(194, 148, 82, 255),
-            PenhascoEscuro = new Color32(142, 102, 52, 255),
-            CaminhoBase = new Color32(228, 188, 114, 255),
-            CaminhoDetalhe = new Color32(204, 162, 90, 255)
-        });
+            SoloBase = new Color32(238, 206, 126, 255),
+            SoloClaro = new Color32(249, 224, 154, 255),
+            SoloEscuro = new Color32(216, 180, 102, 255),
+            BordaCosta = new Color32(246, 220, 148, 255),
+            PenhascoClaro = new Color32(198, 152, 84, 255),
+            PenhascoEscuro = new Color32(146, 104, 54, 255),
+            CaminhoBase = new Color32(212, 170, 96, 255),
+            CaminhoDetalhe = new Color32(194, 150, 82, 255)
+        }, ehPraiaVerao: true);
 
         // 3. Outono
         SalvarFaixaEstacao("UI_MenuFaixa_Outono.png", 303, new PaletaFaixa
@@ -111,7 +111,7 @@ public static class GeradorUIEstacoes
         });
     }
 
-    private static void SalvarFaixaEstacao(string nomeArquivo, int seed, PaletaFaixa p)
+    private static void SalvarFaixaEstacao(string nomeArquivo, int seed, PaletaFaixa p, bool ehPraiaVerao = false)
     {
         const int w = 80;
         const int h = 180;
@@ -121,10 +121,9 @@ public static class GeradorUIEstacoes
 
         for (int y = 0; y < h; y++)
         {
-            float ondaTopo = 148f + Mathf.Sin(y * 0.25f) * 1.5f;
             for (int x = 0; x < w; x++)
             {
-                float perfilCosta = 30f + Mathf.Sin(x * 0.14f + seed) * 2.6f;
+                float perfilCosta = 24f + Mathf.Sin(x * 0.14f + seed) * 2.4f;
                 float perfilTopo = 146f + Mathf.Cos(x * 0.12f + seed) * 3.0f;
                 int yCliTop = Mathf.RoundToInt(perfilCosta);
                 int yCliBot = yCliTop - 10;
@@ -171,6 +170,31 @@ public static class GeradorUIEstacoes
                     else if (ehCosta)
                     {
                         cor = p.BordaCosta;
+                    }
+                    else if (ehPraiaVerao)
+                    {
+                        float dx = (x - 23f) / 19f;
+                        float dy = (y - 98f) / 23f;
+                        float normDist = Mathf.Sqrt(dx * dx + dy * dy);
+                        float ang = Mathf.Atan2(dy, dx);
+                        float lim = 1f + 0.14f * Mathf.Sin(ang * 4f + 0.6f);
+                        bool ehOasisGrama = normDist <= lim && y >= yCliTop + 18 && x >= 7;
+
+                        if (ehOasisGrama)
+                        {
+                            int rG = rng.Next(10);
+                            cor = rG == 0 ? new Color32(114, 202, 74, 255) :
+                                  (rG == 1 ? new Color32(66, 142, 44, 255) : new Color32(84, 172, 56, 255));
+                        }
+                        else if (ehCaminho)
+                        {
+                            cor = rng.Next(6) == 0 ? p.CaminhoDetalhe : p.CaminhoBase;
+                        }
+                        else
+                        {
+                            int r = rng.Next(12);
+                            cor = r == 0 ? p.SoloClaro : (r == 1 ? p.SoloEscuro : p.SoloBase);
+                        }
                     }
                     else if (ehCaminho)
                     {
@@ -437,37 +461,37 @@ public static class GeradorUIEstacoes
     {
         switch (estacaoIdx)
         {
-            case 0: // Primavera (Oeste visivel x=-50..+30, fundo/meio)
-                CriarSpriteComSombra(faixa, "Arvore_Prim", $"{PastaPixelArt}/Arvore_Primavera.png", new Vector2(-46f, 20f), new Vector2(104f, 104f));
-                CriarSpriteComSombra(faixa, "Arbusto_Prim", $"{PastaPixelArt}/Arbusto_ComFrutas.png", new Vector2(46f, -34f), new Vector2(68f, 68f));
-                CriarSpriteComSombra(faixa, "Slime_Prim", $"{PastaPixelArt}/Slime_0.png", new Vector2(-38f, -148f), new Vector2(68f, 68f));
-                CriarSpriteSimples(faixa, "Flor_Prim", $"{PastaPixelArt}/Decor_FlorAzul.png", new Vector2(54f, -182f), new Vector2(36f, 36f));
-                CriarSpriteSimples(faixa, "Drop_Prim", $"{PastaPixelArt}/Drop_Fruta.png", new Vector2(18f, -108f), new Vector2(36f, 36f));
+            case 0: // Primavera (Oeste visivel, bem afastado da borda da agua)
+                CriarSpriteComSombra(faixa, "Arvore_Prim", $"{PastaPixelArt}/Arvore_Primavera.png", new Vector2(-48f, 38f), new Vector2(102f, 102f));
+                CriarSpriteComSombra(faixa, "Arbusto_Prim", $"{PastaPixelArt}/Arbusto_ComFrutas.png", new Vector2(54f, -22f), new Vector2(68f, 68f));
+                CriarSpriteSimples(faixa, "Drop_Prim", $"{PastaPixelArt}/Drop_Fruta.png", new Vector2(24f, -104f), new Vector2(34f, 34f));
+                CriarSpriteComSombra(faixa, "Slime_Prim", $"{PastaPixelArt}/Slime_0.png", new Vector2(-44f, -138f), new Vector2(68f, 68f));
+                CriarSpriteSimples(faixa, "Flor_Prim", $"{PastaPixelArt}/Decor_FlorAzul.png", new Vector2(56f, -158f), new Vector2(36f, 36f));
                 break;
 
-            case 1: // Verao (Faixa 2: evitar x>-25 entre y=-200..+65 por causa de MolduraBotoesMenu)
-                CriarSpriteComSombra(faixa, "Arvore_Ver", $"{PastaPixelArt}/Arvore_Verao.png", new Vector2(-68f, 22f), new Vector2(102f, 102f));
-                CriarSpriteComSombra(faixa, "FlorSolar_Ver", $"{PastaPixelArt}/No_FlorSolar.png", new Vector2(-72f, -104f), new Vector2(70f, 70f));
-                CriarSpriteComSombra(faixa, "Cristal_Ver", $"{PastaPixelArt}/Cristal_Verao.png", new Vector2(46f, -242f), new Vector2(76f, 76f));
-                CriarSpriteComSombra(faixa, "Escorpiao_Ver", $"{PastaPixelArt}/Escorpiao_0.png", new Vector2(-68f, -218f), new Vector2(70f, 70f));
-                CriarSpriteSimples(faixa, "Concha_Ver", $"{PastaPixelArt}/Decor_Concha.png", new Vector2(-92f, 118f), new Vector2(38f, 38f));
+            case 1: // Verao (Faixa 2: evita placa do titulo e botoes, bem afastado do penhasco)
+                CriarSpriteSimples(faixa, "Concha_Ver", $"{PastaPixelArt}/Decor_Concha.png", new Vector2(-78f, 122f), new Vector2(38f, 38f));
+                CriarSpriteComSombra(faixa, "Cristal_Ver", $"{PastaPixelArt}/Cristal_Verao.png", new Vector2(64f, 118f), new Vector2(72f, 72f));
+                CriarSpriteComSombra(faixa, "Arvore_Ver", $"{PastaPixelArt}/Arvore_Verao.png", new Vector2(-82f, 26f), new Vector2(98f, 98f));
+                CriarSpriteComSombra(faixa, "FlorSolar_Ver", $"{PastaPixelArt}/No_FlorSolar.png", new Vector2(-84f, -76f), new Vector2(64f, 64f));
+                CriarSpriteComSombra(faixa, "Escorpiao_Ver", $"{PastaPixelArt}/Escorpiao_0.png", new Vector2(-82f, -166f), new Vector2(66f, 66f));
                 break;
 
-            case 2: // Outono (Faixa 3: evitar x<+25 entre y=-200..+65 por causa de MolduraBotoesMenu)
-                CriarSpriteComSombra(faixa, "Arvore_Out", $"{PastaPixelArt}/Arvore_Outono.png", new Vector2(68f, 24f), new Vector2(102f, 102f));
-                CriarSpriteComSombra(faixa, "Raiz_Out", $"{PastaPixelArt}/No_Raiz.png", new Vector2(72f, -104f), new Vector2(70f, 70f));
-                CriarSpriteComSombra(faixa, "Cristal_Out", $"{PastaPixelArt}/Cristal_Outono.png", new Vector2(-46f, -242f), new Vector2(76f, 76f));
-                CriarSpriteComSombra(faixa, "Esqueleto_Out", $"{PastaPixelArt}/Esqueleto_Outono_0.png", new Vector2(68f, -216f), new Vector2(72f, 72f));
-                CriarSpriteSimples(faixa, "Abobora_Out", $"{PastaPixelArt}/Decor_Abobora.png", new Vector2(92f, 118f), new Vector2(42f, 42f));
-                CriarSpriteSimples(faixa, "Lapide_Out", $"{PastaPixelArt}/Decor_Lapide.png", new Vector2(12f, -252f), new Vector2(42f, 42f));
+            case 2: // Outono (Faixa 3: evita placa do titulo e botoes, bem afastado do penhasco)
+                CriarSpriteComSombra(faixa, "Cristal_Out", $"{PastaPixelArt}/Cristal_Outono.png", new Vector2(-64f, 118f), new Vector2(72f, 72f));
+                CriarSpriteSimples(faixa, "Lapide_Out", $"{PastaPixelArt}/Decor_Lapide.png", new Vector2(16f, 110f), new Vector2(40f, 40f));
+                CriarSpriteSimples(faixa, "Abobora_Out", $"{PastaPixelArt}/Decor_Abobora.png", new Vector2(80f, 122f), new Vector2(42f, 42f));
+                CriarSpriteComSombra(faixa, "Arvore_Out", $"{PastaPixelArt}/Arvore_Outono.png", new Vector2(82f, 26f), new Vector2(98f, 98f));
+                CriarSpriteComSombra(faixa, "Raiz_Out", $"{PastaPixelArt}/No_Raiz.png", new Vector2(84f, -76f), new Vector2(64f, 64f));
+                CriarSpriteComSombra(faixa, "Esqueleto_Out", $"{PastaPixelArt}/Esqueleto_Outono_0.png", new Vector2(82f, -164f), new Vector2(68f, 68f));
                 break;
 
-            case 3: // Inverno (Faixa 4: Leste visivel)
-                CriarSpriteComSombra(faixa, "Arvore_Inv", $"{PastaPixelArt}/Arvore_Inverno.png", new Vector2(46f, 22f), new Vector2(104f, 104f));
-                CriarSpriteComSombra(faixa, "Lotus_Inv", $"{PastaPixelArt}/No_LotusGlacial.png", new Vector2(-42f, -38f), new Vector2(72f, 72f));
-                CriarSpriteComSombra(faixa, "Cristal_Inv", $"{PastaPixelArt}/Cristal_Inverno.png", new Vector2(52f, -126f), new Vector2(76f, 76f));
-                CriarSpriteComSombra(faixa, "Espectro_Inv", $"{PastaPixelArt}/Espectro_0.png", new Vector2(-34f, -162f), new Vector2(72f, 72f));
-                CriarSpriteSimples(faixa, "Estalag_Inv", $"{PastaPixelArt}/Decor_Estalagmite.png", new Vector2(28f, -226f), new Vector2(40f, 40f));
+            case 3: // Inverno (Faixa 4: Leste visivel, bem afastado da borda da agua)
+                CriarSpriteComSombra(faixa, "Arvore_Inv", $"{PastaPixelArt}/Arvore_Inverno.png", new Vector2(52f, 34f), new Vector2(102f, 102f));
+                CriarSpriteComSombra(faixa, "Lotus_Inv", $"{PastaPixelArt}/No_LotusGlacial.png", new Vector2(-48f, -28f), new Vector2(68f, 68f));
+                CriarSpriteComSombra(faixa, "Cristal_Inv", $"{PastaPixelArt}/Cristal_Inverno.png", new Vector2(54f, -108f), new Vector2(74f, 74f));
+                CriarSpriteComSombra(faixa, "Espectro_Inv", $"{PastaPixelArt}/Espectro_0.png", new Vector2(-42f, -142f), new Vector2(70f, 70f));
+                CriarSpriteSimples(faixa, "Estalag_Inv", $"{PastaPixelArt}/Decor_Estalagmite.png", new Vector2(36f, -178f), new Vector2(40f, 40f));
                 break;
         }
     }
@@ -614,11 +638,11 @@ public static class GeradorUIEstacoes
                     t.text =
                         "CRÉDITOS\n\n" +
                         "Equipe:\n" +
-                        "• Ruan Gouveia e Jeferson\n\n" +
+                        "• Ruan Gouveia e Jeferson F. S.\n\n" +
                         "Arte e Programação:\n" +
-                        "• Ruan Gouveia e Jeferson\n\n" +
+                        "• Ruan Gouveia e Jeferson F. S.\n\n" +
                         "Áudio e Trilhas:\n" +
-                        "• Jeferson";
+                        "• Jeferson F. S.";
                     EstilizarTextoUI(t, 17, FontStyle.Bold, new Color(0.99f, 0.96f, 0.89f, 1f), true, false);
                     t.lineSpacing = 1.05f;
                     t.resizeTextForBestFit = true;
