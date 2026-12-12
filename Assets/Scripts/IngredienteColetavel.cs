@@ -114,6 +114,7 @@ public class IngredienteColetavel : MonoBehaviour
         {
             _coletado = true;
             inventario.Adicionar(_tipo, _valor);
+            SFXManager.Instance?.TocarColeta();
 
             Color corFeedback = TemaEstacao.ObterCorIngrediente(_tipo);
             EfeitosVisuais2D.CriarBurstParticulas(transform.position, corFeedback, 7, 2.0f);

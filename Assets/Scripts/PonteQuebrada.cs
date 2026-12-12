@@ -90,6 +90,7 @@ public class PonteQuebrada : MonoBehaviour, IInteragivel
         if (_bloqueadorFisico != null) _bloqueadorFisico.enabled = false;
         if (_triggerInteracao != null) _triggerInteracao.enabled = false;
 
+        SFXManager.Instance?.TocarCraft();
         AplicarVisualAtual();
         AtualizarTilesSeConfigurado();
 

@@ -125,6 +125,7 @@ public class BancadaCraft : MonoBehaviour, IInteragivel
             inv.ConsumirQuantidade(TipoIngrediente.Madeira, 3);
             inv.ConsumirQuantidade(TipoIngrediente.Pedra, 2);
             inv.DesbloquearPicareta();
+            SFXManager.Instance?.TocarCraft();
             EfeitosVisuais2D.CriarBurstParticulas(transform.position, new Color(0.55f, 0.85f, 1f, 1f), 14, 2.6f);
             RecursoMineravel.EmitirAviso("Picareta forjada! Agora você pode minerar Cristais!");
             AtualizarUI();
@@ -152,6 +153,7 @@ public class BancadaCraft : MonoBehaviour, IInteragivel
             inv.ConsumirQuantidade(TipoIngrediente.Pedra, 3);
             inv.ConsumirQuantidade(TipoIngrediente.Cristal, 2);
             inv.DesbloquearEspada();
+            SFXManager.Instance?.TocarCraft();
             EfeitosVisuais2D.CriarBurstParticulas(transform.position, new Color(0.32f, 0.96f, 1f, 1f), 18, 3.0f);
             RecursoMineravel.EmitirAviso("Espada Alquímica forjada! Agora você pode selar Fendas Elementais!");
             AtualizarUI();
@@ -172,6 +174,7 @@ public class BancadaCraft : MonoBehaviour, IInteragivel
             inv.ConsumirQuantidade(TipoIngrediente.Fruta, 2);
             inv.ConsumirQuantidade(TipoIngrediente.Essencia, 1);
             inv.AdicionarPocaoVida(1);
+            SFXManager.Instance?.TocarCraft();
             EfeitosVisuais2D.CriarBurstParticulas(transform.position, new Color(1f, 0.35f, 0.58f, 1f), 12, 2.4f);
             RecursoMineravel.EmitirAviso("Poção de Vida criada! Aperte [F] para curar +2 HP.");
             AtualizarUI();
@@ -192,6 +195,7 @@ public class BancadaCraft : MonoBehaviour, IInteragivel
             inv.ConsumirQuantidade(TipoIngrediente.Fruta, 2);
             inv.ConsumirQuantidade(TipoIngrediente.Cristal, 1);
             inv.AdicionarPocaoVelocidade(1);
+            SFXManager.Instance?.TocarCraft();
             EfeitosVisuais2D.CriarBurstParticulas(transform.position, new Color(0.35f, 0.95f, 1f, 1f), 12, 2.4f);
             RecursoMineravel.EmitirAviso("Elixir de Velocidade criado! Aperte [Q] para +50% velocidade.");
             AtualizarUI();
@@ -271,7 +275,11 @@ public class BancadaCraft : MonoBehaviour, IInteragivel
             if (b != null)
             {
                 b.onClick.RemoveAllListeners();
-                b.onClick.AddListener(FecharPainel);
+                b.onClick.AddListener(() =>
+                {
+                    SFXManager.Instance?.TocarBotao();
+                    FecharPainel();
+                });
             }
         }
     }

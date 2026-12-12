@@ -235,6 +235,7 @@ public class PlayerAcoes : MonoBehaviour
         if (inv != null && inv.TentarConsumir(TipoIngrediente.Fruta, 1))
         {
             _playerVida.RecuperarVida(1);
+            SFXManager.Instance?.TocarCura();
             EfeitosVisuais2D.CriarBurstParticulas(transform.position, new Color(0.42f, 0.96f, 0.48f, 1f), 10, 2.2f);
             EfeitosVisuais2D.CriarTextoFlutuante(transform.position, "+1 Vida!", new Color(0.45f, 1f, 0.55f, 1f));
             RecursoMineravel.EmitirAviso("Você comeu 1 Fruta (+1 Vida)!");
@@ -260,6 +261,7 @@ public class PlayerAcoes : MonoBehaviour
         if (inv != null && inv.ConsumirPocaoVida())
         {
             _playerVida.RecuperarVida(2);
+            SFXManager.Instance?.TocarCura();
             EfeitosVisuais2D.CriarBurstParticulas(transform.position, new Color(1f, 0.35f, 0.55f, 1f), 14, 2.5f);
             EfeitosVisuais2D.CriarTextoFlutuante(transform.position, "+2 Vida!", new Color(0.45f, 1f, 0.55f, 1f));
             RecursoMineravel.EmitirAviso("Poção de Vida usada (+2 Vida)!");
@@ -278,6 +280,7 @@ public class PlayerAcoes : MonoBehaviour
         if (inv.ConsumirPocaoVelocidade())
         {
             _playerMovement.AtivarVelocidadeExtra(1.5f, 10f);
+            SFXManager.Instance?.TocarCura();
             EfeitosVisuais2D.CriarTextoFlutuante(transform.position, "Velocidade +50%!", new Color(0.35f, 0.96f, 1f, 1f));
             RecursoMineravel.EmitirAviso("Elixir de Velocidade ativado (+50% por 10s)!");
         }
