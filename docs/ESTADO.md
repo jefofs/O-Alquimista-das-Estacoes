@@ -1,24 +1,24 @@
 # Estado Atual — O Alquimista das Estações
 
 ## Onde Estamos
-- **Branch atual:** `feat/cinco-ilhas-estacoes` (Reconstrução completa das 5 ilhas + polimento visual concluídos e commitados localmente).
-- **Pontes Naturais H/V e Quebradas (`PonteQuebrada.cs`, `ConstrutorIlhas.cs`):**
-  - Pontes inteiras usam tiles orientados (`Tile_PonteMadeira_H/V` nas Ilhas 2–4; `Tile_PontePedra_H/V` na Ilha 5) embutidos 1 tile nas margens de terra.
-  - `PonteQuebrada` suporta `OrientacaoPonte` (`Horizontal`/`Vertical`), exibindo apenas pontas quebradas nas margens com água visível no vão central até o reparo (`[E]`).
-  - `CorrigirColisaoAguaCenaAtual()` exclui apenas o vão da `PonteQuebrada` (com `Physics2D.SyncTransforms()`), mantendo água/lava 100% bloqueada ao redor (`shapeCount > 0`).
-- **Ilhas Sazonais, `TemaEstacao` e Anti-Sobreposição:**
-  - `Ilha_01_Primavera` ("Ilha 1/5 • Primavera"): layout tutorial preservado, slot 6 oculto na HUD, decorações sobrepostas limpas, animadores e sombras alinhados.
-  - `Ilha_02_Verao` ("Ilha 2/5 • Atol Solar"): `Flor Solar`, ponte quebrada H (`3` Madeiras, `2` Pedras), `Inimigo_EscorpiaoSolar`.
-  - `Ilha_03_Outono` ("Ilha 3/5 • Ruínas do Crepúsculo"): `Raiz Ancestral`, 1 ponte H + 1 ponte V, `Rocha_Outono`, `Inimigo_EsqueletoArqueiro`.
-  - `Ilha_04_Inverno` ("Ilha 4/5 • Arquipélago Glacial"): `Lótus Glacial`, pontes H/V + ponte quebrada V Sul (`4` Madeiras, `3` Pedras), `ZonaGelo`, `Inimigo_EspectroGelo`.
-  - `Ilha_05_Vulcanica` ("Ilha 5/5 • Caldeira Primordial"): `Enxofre`, pontes de pedra H/V, 5 `Geiser_Lava`, Fendas com `Inimigo_EsqueletoFogo`, Arena Boss com `Inimigo_GolemMagma_Chefe`.
-  - Grade/lista estrita aplicada: `>= 2.0` entre sólidos, `>= 2.5` do acampamento/pontes, `>= 1.2` da água, `>= 1.3` entre decorações, sombras alinhadas (`MissingShadows=0`) e `Global Light 2D` branca (`1.0`).
-  - `SpawnerIngredientes.cs`: atualizado com sprites/escalas por bioma, folga `_raioEspacoLivre = 1.9` e realinhamento de sombra.
+- **Branch atual:** `feat/trilha-sonora-ilhas` (PR #5 — pronta para revisão, merge e Build final).
+- **Histórico integrado do colega (`jefofs`, commits `e118751`, `3169184`, `6b93275`, `dcedf32`, `c9b352f`, `b0cae12`, `1b6e17b`):**
+  - 5 trilhas sonoras exclusivas via `MusicManager` (`trilha-sonora-OADE.ogg` na Ilha 1 e `trilha-sonora-ilha2.mp3` a `ilha5.mp3` nas Ilhas 2–5).
+  - `PlayerAudio.cs` + `AudioSource` conectados em `Player.prefab` (`attack-sound.mp3` em `PlayerAcoes.cs` e `sound-hurt-wizard.mp3` em `PlayerVida.cs`).
+- **Correções Pré-Build e Áudio Completo na Branch (`feat/trilha-sonora-ilhas`):**
+  - Removidos `Assets/_Recovery/` e pacotes AI não utilizados (`com.unity.ai.assistant`, `com.unity.ai.inference`, `com.unity.dt.app-ui` e defines `SENTIS_ANALYTICS_ENABLED`/`APP_UI_EDITOR_ONLY`), zerando o erro `EPERM` do Console.
+  - Configurado `PlayerSettings` (`companyName = Equipe Alquimistas IFPB`, `productName = O Alquimista das Estacoes`) e mantida `EditorBuildSettings` `[0..6]` (`Menu` → `Ilha_01..05` → `VitoriaFinal`).
+  - `Assets/Audio/Music/*` ajustado para `Streaming`; `Assets/Audio/SFX/*` ajustado para `DecompressOnLoad`, `preloadAudioData = true` e `forceToMono = true`.
+  - Criado `SFXManager.cs` (`DontDestroyOnLoad` + `SFXManager.prefab`) com 9 SFX retrô gerados via `GeradorSFXComplementares.cs` (`sfx_coleta`, `sfx_minerar`, `sfx_inimigo_hit`, `sfx_cura`, `sfx_craft_ponte`, `sfx_caldeirao`, `sfx_botao`, `sfx_vitoria`, `sfx_derrota`) conectados nos scripts de gameplay e UI.
+  - Adicionado `MusicManager` em `Menu.unity` e `VitoriaFinal.unity` (`trilha-sonora-OADE.ogg`, volume `0.45`).
+  - Atualizados `TextoInstrucoes` (`Menu.unity`) com todos os controles e `TextoCreditos` (`VitoriaFinal.unity`) com créditos finais (Equipe e Arte/Programação: `Ruan Gouveia` e `Jeferson F. S.`; Áudio/Trilhas: `Jeferson F. S.`).
+- **Padronização Visual Pixel Art (Menu, Como Jogar e Vitória Final):**
+  - Criado `Assets/Editor/GeradorUIEstacoes.cs`: gera `UI_MenuFaixa_Primavera..Inverno.png` (`80x180`, `FilterMode.Point`, sem compressão) — com predominância de areia dourada no Verão — e monta dioramas pixel art afastados das bordas da água nas 4 faixas do `Menu.unity`.
+  - Aplicado padrão visual da gameplay (`UI_PainelMadeira` 9-slice, `UI_BotaoNormal`/`UI_BotaoHover` com `SpriteSwap`, `LegacyRuntime` Bold + `Shadow`/`Outline`) no `Menu`, `PainelControles` (com interior escuro opaco sem transparência indesejada) e `VitoriaFinal`.
 
 ## Validação Realizada
-- `script recompile` e `console status`: `0` erros, `0` warnings.
-- Auditoria nas 5 cenas: Build Settings `[0..6]` ativo, `Tilemap_ColisaoAgua` verificado célula a célula nas pontes quebradas das Ilhas 2 e 4, `0` sobreposições nas Ilhas 2–5 e `0` decorações sobrepostas ou na água nas 5 ilhas.
-- Inspeção visual em Scene View (Ilhas 2–5 + close-ups das pontes/arena) e Play Mode HUD (Ilhas 1 e 2).
+- `script recompile` e `console status`: `0` erros e `0` warnings.
+- Auditoria em `Menu.unity` e `VitoriaFinal.unity`: `MissingScripts = 0`, `1` `AudioListener` ativo, `MusicManager` + `SFXManager` (`9/9` clips), listeners dos botões preservados (`4` no Menu, `2` na Vitória), `PainelControles` inativo salvo em disco e screenshots da Game View conferidos.
 
 ## Próximos Passos
-- Aguardar confirmação do usuário para `git push -u origin feat/cinco-ilhas-estacoes` e abertura do PR para `main`.
+- Aguardar autorização do usuário para `git push -u origin feat/trilha-sonora-ilhas`, merge do PR #5 na `main` e geração da Build final.

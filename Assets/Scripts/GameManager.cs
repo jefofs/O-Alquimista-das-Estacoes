@@ -182,6 +182,7 @@ public class GameManager : MonoBehaviour
 
     public void ContinuarJogo()
     {
+        SFXManager.Instance?.TocarBotao();
         _estaPausado = false;
         if (_painelPausa != null) _painelPausa.SetActive(false);
         if (EstadoAtual == EstadoJogo.Jogando)
@@ -196,6 +197,7 @@ public class GameManager : MonoBehaviour
 
         _estaPausado = false;
         EstadoAtual = EstadoJogo.Vitoria;
+        SFXManager.Instance?.TocarVitoria();
         if (_painelPausa != null) _painelPausa.SetActive(false);
         if (_painelVitoria != null) _painelVitoria.SetActive(true);
         Time.timeScale = 0f;
@@ -207,6 +209,7 @@ public class GameManager : MonoBehaviour
 
         _estaPausado = false;
         EstadoAtual = EstadoJogo.Derrota;
+        SFXManager.Instance?.TocarDerrota();
         if (_painelPausa != null) _painelPausa.SetActive(false);
         if (_painelDerrota != null) _painelDerrota.SetActive(true);
         Time.timeScale = 0f;
@@ -214,6 +217,7 @@ public class GameManager : MonoBehaviour
 
     public void ReiniciarFase()
     {
+        SFXManager.Instance?.TocarBotao();
         _estaPausado = false;
         Time.timeScale = 1f;
         Scene cenaAtual = SceneManager.GetActiveScene();
@@ -222,6 +226,7 @@ public class GameManager : MonoBehaviour
 
     public void CarregarProximaFase()
     {
+        SFXManager.Instance?.TocarBotao();
         _estaPausado = false;
         Time.timeScale = 1f;
 
@@ -243,6 +248,7 @@ public class GameManager : MonoBehaviour
 
     public void VoltarAoMenu()
     {
+        SFXManager.Instance?.TocarBotao();
         _estaPausado = false;
         Time.timeScale = 1f;
 

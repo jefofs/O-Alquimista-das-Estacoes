@@ -203,6 +203,7 @@ public class Caldeirao : MonoBehaviour
             if (entregouAlgo && concluiu1)
             {
                 _etapaAtual = 2;
+                SFXManager.Instance?.TocarCaldeirao();
                 AtualizarCorBolhas(new Color(0.20f, 0.92f, 0.48f, 0.95f), new Color(0.45f, 1f, 0.65f, 0.95f), 10f);
                 EfeitosVisuais2D.CriarBurstParticulas(transform.position + Vector3.up * 0.35f, new Color(0.25f, 0.95f, 0.55f, 1f), 20, 3.2f);
                 EfeitosVisuais2D.CriarTextoFlutuante(transform.position + Vector3.up * 0.5f, "Etapa 1 Concluída!", new Color(0.45f, 1f, 0.62f, 1f));
@@ -224,6 +225,7 @@ public class Caldeirao : MonoBehaviour
             if (entregouAlgo && concluiu2)
             {
                 _etapaAtual = 3;
+                SFXManager.Instance?.TocarCaldeirao();
                 AtualizarCorBolhas(new Color(0.22f, 0.88f, 1f, 0.95f), new Color(0.65f, 0.98f, 1f, 0.95f), 13f);
                 EfeitosVisuais2D.CriarBurstParticulas(transform.position + Vector3.up * 0.35f, new Color(0.28f, 0.92f, 1f, 1f), 22, 3.3f);
                 EfeitosVisuais2D.CriarTextoFlutuante(transform.position + Vector3.up * 0.5f, "Etapa 2 Concluída!", new Color(0.35f, 0.95f, 1f, 1f));
@@ -244,6 +246,7 @@ public class Caldeirao : MonoBehaviour
             bool concluiu3 = _e3AtualA >= _e3MetaA && (!_e3TemB || _e3AtualB >= _e3MetaB);
             if (entregouAlgo && concluiu3)
             {
+                SFXManager.Instance?.TocarCaldeirao();
                 IniciarFervuraFinal();
                 return;
             }
@@ -251,6 +254,7 @@ public class Caldeirao : MonoBehaviour
 
         if (!entregouAlgo) return;
 
+        SFXManager.Instance?.TocarCaldeirao();
         AcionarFeedbackVisual(_corEntrega, 1.14f, false);
         EfeitosVisuais2D.CriarBurstParticulas(transform.position + Vector3.up * 0.35f, new Color(1f, 0.85f, 0.30f, 1f), 14, 2.8f);
         EfeitosVisuais2D.CriarTextoFlutuante(transform.position + Vector3.up * 0.45f, "Entregue!", new Color(0.85f, 1f, 0.55f, 1f));

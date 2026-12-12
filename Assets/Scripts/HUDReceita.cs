@@ -127,6 +127,7 @@ public class HUDReceita : MonoBehaviour
             _botoesSlots[i].onClick.RemoveAllListeners();
             _botoesSlots[i].onClick.AddListener(() =>
             {
+                SFXManager.Instance?.TocarBotao();
                 if (HotbarAlquimista.Instance != null)
                 {
                     HotbarAlquimista.Instance.SelecionarSlot(indice);

@@ -345,6 +345,7 @@ public class InimigoElemental : MonoBehaviour
 
         int danoAplicado = Mathf.Max(1, dano);
         _vidaAtual = Mathf.Max(0, _vidaAtual - danoAplicado);
+        SFXManager.Instance?.TocarInimigoHit();
         AtualizarBarraVida();
 
         Vector2 dirKnock = direcaoEmpurrao.sqrMagnitude > 0.001f

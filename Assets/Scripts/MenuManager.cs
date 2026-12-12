@@ -26,12 +26,14 @@ public class MenuManager : MonoBehaviour
 
     public void BtnStartGame()
     {
+        SFXManager.Instance?.TocarBotao();
         Time.timeScale = 1f;
         SceneManager.LoadScene(_cenaPrimeiraIlha);
     }
 
     public void BtnAbrirControles()
     {
+        SFXManager.Instance?.TocarBotao();
         if (_painelControles != null)
         {
             _painelControles.SetActive(true);
@@ -40,6 +42,7 @@ public class MenuManager : MonoBehaviour
 
     public void BtnFecharControles()
     {
+        SFXManager.Instance?.TocarBotao();
         if (_painelControles != null)
         {
             _painelControles.SetActive(false);
@@ -48,12 +51,14 @@ public class MenuManager : MonoBehaviour
 
     public void BtnVoltarMenu()
     {
+        SFXManager.Instance?.TocarBotao();
         Time.timeScale = 1f;
         SceneManager.LoadScene(_cenaMenu);
     }
 
     public void BtnQuit()
     {
+        SFXManager.Instance?.TocarBotao();
         Debug.Log("Sair do jogo");
         Application.Quit();
     }

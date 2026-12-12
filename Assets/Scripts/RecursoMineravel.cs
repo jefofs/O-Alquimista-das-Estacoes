@@ -59,6 +59,7 @@ public class RecursoMineravel : MonoBehaviour
 
         int danoAplicado = Mathf.Max(1, dano);
         _vidaAtual -= danoAplicado;
+        SFXManager.Instance?.TocarMinerar();
 
         Color corEfeito = ObterCorParticulaEfetiva();
         EfeitosVisuais2D.CriarBurstParticulas(transform.position, corEfeito, _vidaAtual <= 0 ? 16 : 8, _vidaAtual <= 0 ? 3.1f : 2.3f);

@@ -148,6 +148,7 @@ public class FendaElemental : MonoBehaviour
 
         int danoAplicado = Mathf.Max(1, dano);
         _vidaAtual = Mathf.Max(0, _vidaAtual - danoAplicado);
+        SFXManager.Instance?.TocarInimigoHit();
         AtualizarBarraVida();
 
         EfeitosVisuais2D.CriarBurstParticulas(transform.position, new Color(0.85f, 0.35f, 1f, 1f), _vidaAtual <= 0 ? 24 : 10, _vidaAtual <= 0 ? 3.6f : 2.5f);
