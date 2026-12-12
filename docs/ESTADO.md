@@ -1,7 +1,13 @@
 # Estado Atual — O Alquimista das Estações
 
 ## Onde Estamos
-- **Branch atual:** `feat/cinco-ilhas-estacoes` (Reconstrução completa das 5 ilhas + polimento visual concluídos e commitados localmente).
+- **Branch atual:** `feat/trilha-sonora-ilhas` (Trilhas sonoras em loop configuradas nas Ilhas 2 a 5).
+- **Trilhas Sonoras das Ilhas (`MusicManager` + `AudioSource` 2D, `Loop = true`, `PlayOnAwake = true`, `Volume = 0.548`):**
+  - `Ilha_01_Primavera`: `trilha-sonora-OADE.ogg`.
+  - `Ilha_02_Verao`: `trilha-sonora-ilha2.mp3`.
+  - `Ilha_03_Outono`: `trilha-sonora-ilha3.mp3`.
+  - `Ilha_04_Inverno`: `trilha-sonora-ilha4.mp3`.
+  - `Ilha_05_Vulcanica`: `trilha-sonora-ilha5.mp3`.
 - **Pontes Naturais H/V e Quebradas (`PonteQuebrada.cs`, `ConstrutorIlhas.cs`):**
   - Pontes inteiras usam tiles orientados (`Tile_PonteMadeira_H/V` nas Ilhas 2–4; `Tile_PontePedra_H/V` na Ilha 5) embutidos 1 tile nas margens de terra.
   - `PonteQuebrada` suporta `OrientacaoPonte` (`Horizontal`/`Vertical`), exibindo apenas pontas quebradas nas margens com água visível no vão central até o reparo (`[E]`).
@@ -16,9 +22,8 @@
   - `SpawnerIngredientes.cs`: atualizado com sprites/escalas por bioma, folga `_raioEspacoLivre = 1.9` e realinhamento de sombra.
 
 ## Validação Realizada
-- `script recompile` e `console status`: `0` erros, `0` warnings.
-- Auditoria nas 5 cenas: Build Settings `[0..6]` ativo, `Tilemap_ColisaoAgua` verificado célula a célula nas pontes quebradas das Ilhas 2 e 4, `0` sobreposições nas Ilhas 2–5 e `0` decorações sobrepostas ou na água nas 5 ilhas.
-- Inspeção visual em Scene View (Ilhas 2–5 + close-ups das pontes/arena) e Play Mode HUD (Ilhas 1 e 2).
+- `MusicManager` e `AudioSource` verificados via Unity MCP nas cenas `Ilha_02_Verao`, `Ilha_03_Outono`, `Ilha_04_Inverno` e `Ilha_05_Vulcanica` (`clip`, `loop: true`, `playOnAwake: true`, `spatialBlend: 0`, `volume: 0.548`), e testado em Play Mode em `Ilha_05_Vulcanica` (`isPlaying: true`).
+- `script recompile` e `console status`: `0` erros de scripts/cenas.
 
 ## Próximos Passos
-- Aguardar confirmação do usuário para `git push -u origin feat/cinco-ilhas-estacoes` e abertura do PR para `main`.
+- Aguardar confirmação do usuário para `git push -u origin feat/trilha-sonora-ilhas` e abertura do PR para `main`.
