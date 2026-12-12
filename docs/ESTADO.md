@@ -8,8 +8,8 @@
   - `Ilha_03_Outono`: `trilha-sonora-ilha3.mp3`.
   - `Ilha_04_Inverno`: `trilha-sonora-ilha4.mp3`.
   - `Ilha_05_Vulcanica`: `trilha-sonora-ilha5.mp3`.
-- **Áudio do Player (`PlayerAudio.cs`, `PlayerAcoes.cs`, `PlayerVida.cs`):**
-  - `PlayerAudio`: suporte a `attackSound` (`PlayAttackSound()`) e `hurtSound` (`PlayHurtSound()`), helper `ObterOuAdicionar`, criação automática de `AudioSource` 2D se ausente e fallback em `#if UNITY_EDITOR` para `attack-sound.mp3` e `sound-hurt-wizard.mp3`.
+- **Áudio do Player (`PlayerAudio.cs`, `PlayerAcoes.cs`, `PlayerVida.cs`, `Player.prefab`):**
+  - `Assets/Prefabs/Player.prefab`: conectado com `AudioSource` 2D (`playOnAwake = false`) e `PlayerAudio` (`attack-sound.mp3` e `sound-hurt-wizard.mp3`).
   - `PlayerAcoes.ExecutarGolpe()`: chama `PlayAttackSound()` ao desferir golpes.
   - `PlayerVida.TomarDano()`: chama `PlayHurtSound()` ao receber dano válido.
 - **Pontes Naturais H/V e Quebradas (`PonteQuebrada.cs`, `ConstrutorIlhas.cs`):**
@@ -20,7 +20,8 @@
   - `Ilha_01_Primavera` a `Ilha_05_Vulcanica` configuradas com `TemaEstacao`, anti-sobreposição e `SpawnerIngredientes.cs`.
 
 ## Validação Realizada
-- `MusicManager` e `AudioSource` verificados nas Ilhas 2–5 (`clip`, `loop: true`, `playOnAwake: true`, `spatialBlend: 0`, `volume: 0.548`).
+- `MusicManager` e `AudioSource` verificados nas Ilhas 2–5 (`clip`, `loop: true`, `playOnAwake: true`, `spatialBlend: 0`, `volume: 0.548`) e testados em Play Mode em `Ilha_05_Vulcanica`.
+- `Player.prefab` conectado e testado em Play Mode (`Ilha_01_Primavera`): `ExecutarGolpe` dispara `attack-sound` (`isPlaying: true`) e `TomarDano` dispara `sound-hurt-wizard` (`isPlaying: true`), com `0` erros no Console.
 
 ## Próximos Passos
-- Conectar `PlayerAudio` e `AudioSource` em `Assets/Prefabs/Player.prefab` e validar `attack-sound` e `sound-hurt` na Unity.
+- Aguardar envio pelo usuário (`git push -u origin feat/trilha-sonora-ilhas`) e abertura do PR para `main`.
