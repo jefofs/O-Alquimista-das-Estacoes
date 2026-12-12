@@ -11,11 +11,14 @@
   - `Assets/Audio/Music/*` ajustado para `Streaming`; `Assets/Audio/SFX/*` ajustado para `DecompressOnLoad`, `preloadAudioData = true` e `forceToMono = true`.
   - Criado `SFXManager.cs` (`DontDestroyOnLoad` + `SFXManager.prefab`) com 9 SFX retrô gerados via `GeradorSFXComplementares.cs` (`sfx_coleta`, `sfx_minerar`, `sfx_inimigo_hit`, `sfx_cura`, `sfx_craft_ponte`, `sfx_caldeirao`, `sfx_botao`, `sfx_vitoria`, `sfx_derrota`) conectados nos scripts de gameplay e UI.
   - Adicionado `MusicManager` em `Menu.unity` e `VitoriaFinal.unity` (`trilha-sonora-OADE.ogg`, volume `0.45`).
-  - Atualizados `TextoInstrucoes` (`Menu.unity`) com todos os controles e `TextoCreditos` (`VitoriaFinal.unity`).
+  - Atualizados `TextoInstrucoes` (`Menu.unity`) com todos os controles e `TextoCreditos` (`VitoriaFinal.unity`) com créditos finais (Equipe e Arte/Programação: `Ruan Gouveia` e `Jeferson`; Áudio/Trilhas: `Jeferson`).
+- **Padronização Visual Pixel Art (Menu, Como Jogar e Vitória Final):**
+  - Criado `Assets/Editor/GeradorUIEstacoes.cs`: gera `UI_MenuFaixa_Primavera..Inverno.png` (`80x180`, `FilterMode.Point`, sem compressão) e monta dioramas pixel art com árvores, arbustos, cristais, nós sazonais, inimigos, Alquimista e Caldeirão nas 4 faixas do `Menu.unity`.
+  - Aplicado padrão visual da gameplay (`UI_PainelMadeira` 9-slice, `UI_BotaoNormal`/`UI_BotaoHover` com `SpriteSwap`, `LegacyRuntime` Bold + `Shadow`/`Outline`) no `Menu`, `PainelControles` (com interior escuro opaco sem transparência indesejada) e `VitoriaFinal`.
 
 ## Validação Realizada
 - `script recompile` e `console status`: `0` erros e `0` warnings.
-- Auditoria automatizada nas 7 cenas: `MissingScripts = 0`, `1` `AudioListener` ativo por cena, `MusicManager` + `SFXManager` (`9/9` clips) presentes nas 7 cenas, `PlayerAudio` OK nas 5 ilhas, `Tilemap_ColisaoAgua` íntegro (`40`/`50`/`56`/`64`/`67` shapes) e Game View verificado em `Menu` e `VitoriaFinal`.
+- Auditoria em `Menu.unity` e `VitoriaFinal.unity`: `MissingScripts = 0`, `1` `AudioListener` ativo, `MusicManager` + `SFXManager` (`9/9` clips), listeners dos botões preservados (`4` no Menu, `2` na Vitória), `PainelControles` inativo salvo em disco e screenshots da Game View conferidos.
 
 ## Próximos Passos
-- Preencher `[PREENCHER NOMES DOS DEMAIS INTEGRANTES]` e `[PREENCHER CRÉDITO DAS TRILHAS/SFX]` na `VitoriaFinal` (se necessário antes do zip final), aguardar confirmação para `git push`, merge do PR #5 na `main` e geração da Build final.
+- Aguardar autorização do usuário para `git push -u origin feat/trilha-sonora-ilhas`, merge do PR #5 na `main` e geração da Build final.

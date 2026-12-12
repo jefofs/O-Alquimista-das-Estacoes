@@ -458,17 +458,17 @@ public static class GeradorSFXComplementares
         }
 
         txt.text =
-            "CRÉDITOS DA EQUIPE E ASSETS\n\n" +
+            "CRÉDITOS\n\n" +
             "Equipe:\n" +
-            "• Ruan Gouveia, Jeferson F. S., [PREENCHER NOMES DOS DEMAIS INTEGRANTES]\n\n" +
+            "• Ruan Gouveia e Jeferson\n\n" +
             "Arte e Programação:\n" +
-            "• Equipe O Alquimista das Estações (Unity 6 URP 2D)\n\n" +
-            "Áudio / Trilhas:\n" +
-            "• [PREENCHER CRÉDITO DAS TRILHAS/SFX]";
+            "• Ruan Gouveia e Jeferson\n\n" +
+            "Áudio e Trilhas:\n" +
+            "• Jeferson";
 
         txt.resizeTextForBestFit = true;
-        txt.resizeTextMinSize = 14;
-        txt.resizeTextMaxSize = 20;
+        txt.resizeTextMinSize = 15;
+        txt.resizeTextMaxSize = 21;
     }
 
     private static Text BuscarTextPorNome(Scene cena, string nomeObj)
