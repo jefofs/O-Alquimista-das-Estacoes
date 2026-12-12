@@ -16,6 +16,7 @@ public class PlayerVida : MonoBehaviour
     private int _vidaAtual;
     private bool _invencivel;
     private SpriteRenderer _spriteRenderer;
+    private PlayerAudio _playerAudio;
     private Color _corOriginal;
     private Coroutine _rotinaInvencibilidade;
 
@@ -31,6 +32,7 @@ public class PlayerVida : MonoBehaviour
         _vidaMaxima = Mathf.Max(1, _vidaMaxima);
         _vidaAtual = _vidaMaxima;
         _spriteRenderer = GetComponent<SpriteRenderer>();
+        _playerAudio = PlayerAudio.ObterOuAdicionar(gameObject);
         if (_spriteRenderer != null)
         {
             _corOriginal = _spriteRenderer.color;
@@ -55,6 +57,7 @@ public class PlayerVida : MonoBehaviour
         if (quantidade <= 0 || _invencivel || EstaMorto) return;
 
         _vidaAtual = Mathf.Max(0, _vidaAtual - quantidade);
+        (_playerAudio ??= PlayerAudio.ObterOuAdicionar(gameObject))?.PlayHurtSound();
         OnVidaAlterada?.Invoke(_vidaAtual, _vidaMaxima);
 
         if (_vidaAtual <= 0)
