@@ -33,6 +33,7 @@ public class PlayerAcoes : MonoBehaviour
 
     private PlayerMovement _playerMovement;
     private PlayerVida _playerVida;
+    private PlayerAudio _playerAudio;
     private SpriteRenderer _srPlayer;
     private SpriteRenderer _srFerramenta;
     private float _proximoAtaquePermitido;
@@ -44,6 +45,7 @@ public class PlayerAcoes : MonoBehaviour
         Instance = this;
         _playerMovement = GetComponent<PlayerMovement>();
         _playerVida = GetComponent<PlayerVida>();
+        _playerAudio = PlayerAudio.ObterOuAdicionar(gameObject);
         _srPlayer = GetComponent<SpriteRenderer>();
 
         if (_visualFerramenta == null)
@@ -191,6 +193,7 @@ public class PlayerAcoes : MonoBehaviour
         }
 
         SpawnarEfeitoCorte(centroGolpe, direcao, espadaEquipada);
+        (_playerAudio ??= PlayerAudio.ObterOuAdicionar(gameObject))?.PlayAttackSound();
 
         if (_visualFerramenta != null)
         {
